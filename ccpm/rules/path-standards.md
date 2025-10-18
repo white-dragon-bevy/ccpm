@@ -1,155 +1,155 @@
-# Path Standards Specification
+# 路径标准规范
 
-## Overview
-This specification defines file path usage standards within the Claude Code PM system to ensure document portability, privacy protection, and consistency.
+## 概述
+本规范定义了 Claude Code PM 系统内文件路径使用标准，以确保文档可移植性、隐私保护和一致性。
 
-## Core Principles
+## 核心原则
 
-### 1. Privacy Protection
-- **Prohibit** absolute paths containing usernames
-- **Prohibit** exposing local directory structure in public documentation  
-- **Prohibit** including complete local paths in GitHub Issue comments
+### 1. 隐私保护
+- **禁止**包含用户名的绝对路径
+- **禁止**在公共文档中暴露本地目录结构
+- **禁止**在 GitHub Issue 评论中包含完整的本地路径
 
-### 2. Portability Principles
-- **Prefer** relative paths for referencing project files
-- **Ensure** documentation works across different development environments
-- **Avoid** environment-specific path formats
+### 2. 可移植性原则
+- **优先**使用相对路径引用项目文件
+- **确保**文档在不同开发环境中工作
+- **避免**特定于环境的路径格式
 
-## Path Format Standards
+## 路径格式标准
 
-### Project File References ✅
+### 项目文件引用 ✅
 ```markdown
-# Correct Examples
-- `internal/auth/server.go` 
+# 正确示例
+- `internal/auth/server.go`
 - `cmd/server/main.go`
 - `.claude/commands/pm/sync.md`
 
-# Incorrect Examples ❌
+# 错误示例 ❌
 - `/Users/username/project/internal/auth/server.go`
 - `C:\Users\username\project\cmd\server\main.go`
 ```
 
-### Cross-Project/Worktree References ✅
+### 跨项目/Worktree 引用 ✅
 ```markdown
-# Correct Examples
+# 正确示例
 - `../project-name/internal/auth/server.go`
 - `../worktree-name/src/components/Button.tsx`
 
-# Incorrect Examples ❌
+# 错误示例 ❌
 - `/Users/username/parent-dir/project-name/internal/auth/server.go`
 - `/home/user/projects/worktree-name/src/components/Button.tsx`
 ```
 
-### Code Comment File References ✅
+### 代码注释文件引用 ✅
 ```go
-// Correct Examples
+// 正确示例
 // See internal/processor/converter.go for data transformation
 // Configuration loaded from configs/production.yml
 
-// Incorrect Examples ❌  
+// 错误示例 ❌
 // See /Users/username/parent-dir/project-name/internal/processor/converter.go
 ```
 
-## Implementation Rules
+## 实施规则
 
-### Documentation Generation Rules
-1. **Issue sync templates**: Use relative path template variables
-2. **Progress reports**: Automatically convert absolute paths to relative paths
-3. **Technical documentation**: Use project root relative paths consistently
+### 文档生成规则
+1. **Issue sync 模板**：使用相对路径模板变量
+2. **进度报告**：自动将绝对路径转换为相对路径
+3. **技术文档**：一致地使用项目根相对路径
 
-### Path Variable Standards
+### 路径变量标准
 ```yaml
-# Template variable definitions
-project_root: "."              # Current project root directory
-worktree_path: "../{name}"     # Worktree relative path  
-internal_path: "internal/"     # Internal modules directory
-config_path: "configs/"        # Configuration files directory
+# 模板变量定义
+project_root: "."              # 当前项目根目录
+worktree_path: "../{name}"     # Worktree 相对路径
+internal_path: "internal/"     # 内部模块目录
+config_path: "configs/"        # 配置文件目录
 ```
 
-### Automatic Cleanup Rules
+### 自动清理规则
 ```bash
-# Path normalization function
+# 路径规范化函数
 normalize_paths() {
   local content="$1"
-  # Remove user-specific paths (generic patterns)
+  # 删除用户特定路径（通用模式）
   content=$(echo "$content" | sed "s|/Users/[^/]*/[^/]*/|../|g")
-  content=$(echo "$content" | sed "s|/home/[^/]*/[^/]*/|../|g")  
+  content=$(echo "$content" | sed "s|/home/[^/]*/[^/]*/|../|g")
   content=$(echo "$content" | sed "s|C:\\\\Users\\\\[^\\\\]*\\\\[^\\\\]*\\\\|..\\\\|g")
   echo "$content"
 }
 ```
 
-## PM Command Integration
+## PM 命令集成
 
-### issue-sync Command Updates
-- Automatically clean path formats before sync
-- Use relative path templates for generating comments
-- Record deliverables using standardized paths
+### issue-sync 命令更新
+- 同步前自动清理路径格式
+- 使用相对路径模板生成评论
+- 使用标准化路径记录交付物
 
-### epic-sync Command Updates
-- Standardize task file paths
-- Clean GitHub issue body paths
-- Use relative paths in mapping files
+### epic-sync 命令更新
+- 标准化任务文件路径
+- 清理 GitHub issue 正文路径
+- 在映射文件中使用相对路径
 
-## Validation Checks
+## 验证检查
 
-### Automated Check Script
+### 自动检查脚本
 ```bash
-# Check for absolute path violations
+# 检查绝对路径违规
 check_absolute_paths() {
   echo "Checking for absolute path violations..."
   rg -n "/Users/|/home/|C:\\\\\\\\" .claude/ || echo "✅ No absolute paths found"
 }
 
-# Check GitHub sync content
+# 检查 GitHub 同步内容
 check_sync_content() {
   echo "Checking sync content path formats..."
-  # Implement specific check logic
+  # 实现具体检查逻辑
 }
 ```
 
-### Manual Review Checklist
-- [ ] GitHub Issue comments contain no absolute paths
-- [ ] Local documentation uses relative paths consistently
-- [ ] Code comment paths follow standards
-- [ ] Configuration file paths are standardized
+### 手动审查清单
+- [ ] GitHub Issue 评论不包含绝对路径
+- [ ] 本地文档一致地使用相对路径
+- [ ] 代码注释路径遵循标准
+- [ ] 配置文件路径已标准化
 
-## Error Handling
+## 错误处理
 
-### When Absolute Paths Are Found
-1. **Immediate Action**: Clean published public content
-2. **Batch Fix**: Update local documentation formats
-3. **Prevention**: Update generation templates
+### 发现绝对路径时
+1. **立即行动**：清理已发布的公共内容
+2. **批量修复**：更新本地文档格式
+3. **预防**：更新生成模板
 
-### Emergency Procedures
-If privacy information has been leaked:
-1. Immediately edit GitHub Issues/comments
-2. Clean Git history if necessary
-3. Update related documentation and templates
-4. Establish monitoring to prevent recurrence
+### 紧急程序
+如果隐私信息已泄露：
+1. 立即编辑 GitHub Issues/评论
+2. 如有必要清理 Git 历史
+3. 更新相关文档和模板
+4. 建立监控以防止再次发生
 
-## Example Comparisons
+## 示例对比
 
-### Documentation Before/After
+### 文档前后
 ```markdown
-# Before ❌
+# 之前 ❌
 - ✅ Implemented `/Users/username/parent-dir/project-name/internal/auth/server.go` core logic
 
-# After ✅  
+# 之后 ✅
 - ✅ Implemented `../project-name/internal/auth/server.go` core logic
 ```
 
-### GitHub Comment Format
+### GitHub 评论格式
 ```markdown
-# Correct Format ✅
+# 正确格式 ✅
 ## 📦 Deliverables
 - `internal/formatter/batch.go` - Batch formatter
-- `internal/processor/sorter.go` - Sorting algorithm  
+- `internal/processor/sorter.go` - Sorting algorithm
 - `cmd/server/main.go` - Server entry point
 
-# Incorrect Format ❌
-## 📦 Deliverables  
+# 错误格式 ❌
+## 📦 Deliverables
 - `/Users/username/parent-dir/project-name/internal/formatter/batch.go`
 ```
 
-This specification ensures project documentation maintains professionalism, portability, and privacy security.
+本规范确保项目文档保持专业性、可移植性和隐私安全。

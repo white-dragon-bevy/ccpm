@@ -1,18 +1,18 @@
-# Standard Patterns for Commands
+# 命令标准模式
 
-This file defines common patterns that all commands should follow to maintain consistency and simplicity.
+本文件定义了所有命令应遵循的通用模式，以保持一致性和简洁性。
 
-## Core Principles
+## 核心原则
 
-1. **Fail Fast** - Check critical prerequisites, then proceed
-2. **Trust the System** - Don't over-validate things that rarely fail
-3. **Clear Errors** - When something fails, say exactly what and how to fix it
-4. **Minimal Output** - Show what matters, skip decoration
+1. **快速失败** - 检查关键先决条件，然后继续
+2. **信任系统** - 不要过度验证很少失败的东西
+3. **清晰的错误** - 当某些失败时，准确地说明什么以及如何修复
+4. **最小输出** - 显示重要的内容，跳过装饰
 
-## Standard Validations
+## 标准验证
 
-### Minimal Preflight
-Only check what's absolutely necessary:
+### 最小预检
+只检查绝对必要的：
 ```markdown
 ## Quick Check
 1. If command needs specific directory/file:
@@ -23,22 +23,22 @@ Only check what's absolutely necessary:
    - Only check on actual failure
 ```
 
-### DateTime Handling
+### 日期时间处理
 ```markdown
 Get current datetime: `date -u +"%Y-%m-%dT%H:%M:%SZ"`
 ```
-Don't repeat full instructions - just reference `/rules/datetime.md` once.
+不要重复完整说明 - 只引用一次 `/rules/datetime.md`。
 
-### Error Messages
-Keep them short and actionable:
+### 错误消息
+保持简短和可操作：
 ```markdown
 ❌ {What failed}: {Exact solution}
 Example: "❌ Epic not found: Run /pm:prd-parse feature-name"
 ```
 
-## Standard Output Formats
+## 标准输出格式
 
-### Success Output
+### 成功输出
 ```markdown
 ✅ {Action} complete
   - {Key result 1}
@@ -46,29 +46,29 @@ Example: "❌ Epic not found: Run /pm:prd-parse feature-name"
 Next: {Single suggested action}
 ```
 
-### List Output
+### 列表输出
 ```markdown
 {Count} {items} found:
 - {item 1}: {key detail}
 - {item 2}: {key detail}
 ```
 
-### Progress Output
+### 进度输出
 ```markdown
 {Action}... {current}/{total}
 ```
 
-## File Operations
+## 文件操作
 
-### Check and Create
+### 检查并创建
 ```markdown
-# Don't ask permission, just create what's needed
+# 不要请求许可，只创建需要的
 mkdir -p .claude/{directory} 2>/dev/null
 ```
 
-### Read with Fallback
+### 带回退的读取
 ```markdown
-# Try to read, continue if missing
+# 尝试读取，如果缺失则继续
 if [ -f {file} ]; then
   # Read and use file
 else
@@ -76,25 +76,25 @@ else
 fi
 ```
 
-## GitHub Operations
+## GitHub 操作
 
-### Trust gh CLI
+### 信任 gh CLI
 ```markdown
-# Don't pre-check auth, just try the operation
+# 不要预先检查身份验证，只尝试操作
 gh {command} || echo "❌ GitHub CLI failed. Run: gh auth login"
 ```
 
-### Simple Issue Operations
+### 简单的 Issue 操作
 ```markdown
-# Get what you need in one call
+# 一次调用获取所需内容
 gh issue view {number} --json state,title,body
 ```
 
-## Common Patterns to Avoid
+## 要避免的常见模式
 
-### DON'T: Over-validate
+### 不要：过度验证
 ```markdown
-# Bad - too many checks
+# 坏 - 太多检查
 1. Check directory exists
 2. Check permissions
 3. Check git status
@@ -103,17 +103,17 @@ gh issue view {number} --json state,title,body
 6. Validate every field
 ```
 
-### DO: Check essentials
+### 要做：检查要点
 ```markdown
-# Good - just what's needed
+# 好 - 只检查需要的
 1. Check target exists
 2. Try the operation
 3. Handle failure clearly
 ```
 
-### DON'T: Verbose output
+### 不要：详细输出
 ```markdown
-# Bad - too much information
+# 坏 - 信息太多
 🎯 Starting operation...
 📋 Validating prerequisites...
 ✅ Step 1 complete
@@ -122,53 +122,53 @@ gh issue view {number} --json state,title,body
 💡 Tips: ...
 ```
 
-### DO: Concise output
+### 要做：简洁输出
 ```markdown
-# Good - just results
+# 好 - 只有结果
 ✅ Done: 3 files created
 Failed: auth.test.js (syntax error - line 42)
 ```
 
-### DON'T: Ask too many questions
+### 不要：问太多问题
 ```markdown
-# Bad - too interactive
+# 坏 - 太互动
 "Continue? (yes/no)"
 "Overwrite? (yes/no)"
 "Are you sure? (yes/no)"
 ```
 
-### DO: Smart defaults
+### 要做：智能默认
 ```markdown
-# Good - proceed with sensible defaults
-# Only ask when destructive or ambiguous
+# 好 - 使用合理默认继续
+# 只在破坏性或模糊时询问
 "This will delete 10 files. Continue? (yes/no)"
 ```
 
-## Quick Reference
+## 快速参考
 
-### Essential Tools Only
-- Read/List operations: `Read, LS`
-- File creation: `Read, Write, LS`
-- GitHub operations: Add `Bash`
-- Complex analysis: Add `Task` (sparingly)
+### 仅基本工具
+- 读取/列表操作：`Read, LS`
+- 文件创建：`Read, Write, LS`
+- GitHub 操作：添加 `Bash`
+- 复杂分析：添加 `Task`（谨慎使用）
 
-### Status Indicators
-- ✅ Success (use sparingly)
-- ❌ Error (always with solution)
-- ⚠️ Warning (only if action needed)
-- No emoji for normal output
+### 状态指示器
+- ✅ 成功（谨慎使用）
+- ❌ 错误（始终带解决方案）
+- ⚠️ 警告（仅在需要操作时）
+- 正常输出不用表情符号
 
-### Exit Strategies
-- Success: Brief confirmation
-- Failure: Clear error + exact fix
-- Partial: Show what worked, what didn't
+### 退出策略
+- 成功：简短确认
+- 失败：清晰的错误 + 确切的修复
+- 部分：显示哪些成功，哪些失败
 
-## Remember
+## 记住
 
-**Simple is not simplistic** - We still handle errors properly, we just don't try to prevent every possible edge case. We trust that:
-- The file system usually works
-- GitHub CLI is usually authenticated  
-- Git repositories are usually valid
-- Users know what they're doing
+**简单不是简化** - 我们仍然正确处理错误，只是不试图防止每一个可能的边缘情况。我们相信：
+- 文件系统通常工作
+- GitHub CLI 通常已认证
+- Git 仓库通常有效
+- 用户知道他们在做什么
 
-Focus on the happy path, fail gracefully when things go wrong.
+专注于快乐路径，当事情出错时优雅地失败。

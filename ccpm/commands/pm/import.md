@@ -4,24 +4,24 @@ allowed-tools: Bash, Read, Write, LS
 
 # Import
 
-Import existing GitHub issues into the PM system.
+将现有 GitHub issue 导入 PM 系统。
 
-## Usage
+## 用法
 ```
 /pm:import [--epic <epic_name>] [--label <label>]
 ```
 
-Options:
-- `--epic` - Import into specific epic
-- `--label` - Import only issues with specific label
-- No args - Import all untracked issues
+选项：
+- `--epic` - 导入到特定 epic
+- `--label` - 仅导入具有特定标签的 issue
+- 无参数 - 导入所有未跟踪的 issue
 
-## Instructions
+## 说明
 
-### 1. Fetch GitHub Issues
+### 1. 获取 GitHub Issue
 
 ```bash
-# Get issues based on filters
+# 根据过滤器获取 issue
 if [[ "$ARGUMENTS" == *"--label"* ]]; then
   gh issue list --label "{label}" --limit 1000 --json number,title,body,state,labels,createdAt,updatedAt
 else
@@ -29,70 +29,70 @@ else
 fi
 ```
 
-### 2. Identify Untracked Issues
+### 2. 识别未跟踪的 Issue
 
-For each GitHub issue:
-- Search local files for matching github URL
-- If not found, it's untracked and needs import
+对于每个 GitHub issue：
+- 搜索本地文件以匹配 github URL
+- 如果未找到，则它是未跟踪的，需要导入
 
-### 3. Categorize Issues
+### 3. 对 Issue 分类
 
-Based on labels:
-- Issues with "epic" label → Create epic structure
-- Issues with "task" label → Create task in appropriate epic
-- Issues with "epic:{name}" label → Assign to that epic
-- No PM labels → Ask user or create in "imported" epic
+基于标签：
+- 具有 "epic" 标签的 issue → 创建 epic 结构
+- 具有 "task" 标签的 issue → 在适当的 epic 中创建任务
+- 具有 "epic:{name}" 标签的 issue → 分配到该 epic
+- 无 PM 标签 → 询问用户或在 "imported" epic 中创建
 
-### 4. Create Local Structure
+### 4. 创建本地结构
 
-For each issue to import:
+对于要导入的每个 issue：
 
-**If Epic:**
+**如果是 Epic：**
 ```bash
 mkdir -p .claude/epics/{epic_name}
-# Create epic.md with GitHub content and frontmatter
+# 使用 GitHub 内容和 frontmatter 创建 epic.md
 ```
 
-**If Task:**
+**如果是任务：**
 ```bash
-# Find next available number (001.md, 002.md, etc.)
-# Create task file with GitHub content
+# 查找下一个可用编号（001.md, 002.md 等）
+# 使用 GitHub 内容创建任务文件
 ```
 
-Set frontmatter:
+设置 frontmatter：
 ```yaml
 name: {issue_title}
-status: {open|closed based on GitHub}
+status: {根据 GitHub 状态为 open|closed}
 created: {GitHub createdAt}
 updated: {GitHub updatedAt}
 github: https://github.com/{org}/{repo}/issues/{number}
 imported: true
 ```
 
-### 5. Output
+### 5. 输出
 
 ```
-📥 Import Complete
+📥 导入完成
 
-Imported:
-  Epics: {count}
-  Tasks: {count}
-  
-Created structure:
+已导入：
+  Epic：{count}
+  任务：{count}
+
+已创建的结构：
   {epic_1}/
-    - {count} tasks
+    - {count} 个任务
   {epic_2}/
-    - {count} tasks
-    
-Skipped (already tracked): {count}
+    - {count} 个任务
 
-Next steps:
-  Run /pm:status to see imported work
-  Run /pm:sync to ensure full synchronization
+已跳过（已跟踪）：{count}
+
+下一步：
+  运行 /pm:status 查看导入的工作
+  运行 /pm:sync 确保完全同步
 ```
 
-## Important Notes
+## 重要提示
 
-Preserve all GitHub metadata in frontmatter.
-Mark imported files with `imported: true` flag.
-Don't overwrite existing local files.
+在 frontmatter 中保留所有 GitHub 元数据。
+使用 `imported: true` 标志标记导入的文件。
+不要覆盖现有的本地文件。

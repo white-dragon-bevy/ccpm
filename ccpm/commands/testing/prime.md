@@ -2,79 +2,79 @@
 allowed-tools: Bash, Read, Write, LS
 ---
 
-# Prime Testing Environment
+# 准备测试环境
 
-This command prepares the testing environment by detecting the test framework, validating dependencies, and configuring the test-runner agent for optimal test execution.
+此命令通过检测测试框架、验证依赖项并配置 test-runner 代理以实现最佳测试执行，来准备测试环境。
 
-## Preflight Checklist
+## 预检清单
 
-Before proceeding, complete these validation steps.
-Do not bother the user with preflight checks progress ("I'm not going to ..."). Just do them and move on.
+在继续之前，完成这些验证步骤。
+不要用预检进度打扰用户（"我不打算..."）。只需执行它们并继续。
 
-### 1. Test Framework Detection
+### 1. 测试框架检测
 
-**JavaScript/Node.js:**
-- Check package.json for test scripts: `grep -E '"test"|"spec"|"jest"|"mocha"' package.json 2>/dev/null`
-- Look for test config files: `ls -la jest.config.* mocha.opts .mocharc.* 2>/dev/null`
-- Check for test directories: `find . -type d \( -name "test" -o -name "tests" -o -name "__tests__" -o -name "spec" \) -maxdepth 3 2>/dev/null`
+**JavaScript/Node.js：**
+- 检查 package.json 中的测试脚本：`grep -E '"test"|"spec"|"jest"|"mocha"' package.json 2>/dev/null`
+- 查找测试配置文件：`ls -la jest.config.* mocha.opts .mocharc.* 2>/dev/null`
+- 检查测试目录：`find . -type d \( -name "test" -o -name "tests" -o -name "__tests__" -o -name "spec" \) -maxdepth 3 2>/dev/null`
 
-**Python:**
-- Check for pytest: `find . -name "pytest.ini" -o -name "conftest.py" -o -name "setup.cfg" 2>/dev/null | head -5`
-- Check for unittest: `find . -path "*/test*.py" -o -path "*/test_*.py" 2>/dev/null | head -5`
-- Check requirements: `grep -E "pytest|unittest|nose" requirements.txt 2>/dev/null`
+**Python：**
+- 检查 pytest：`find . -name "pytest.ini" -o -name "conftest.py" -o -name "setup.cfg" 2>/dev/null | head -5`
+- 检查 unittest：`find . -path "*/test*.py" -o -path "*/test_*.py" 2>/dev/null | head -5`
+- 检查 requirements：`grep -E "pytest|unittest|nose" requirements.txt 2>/dev/null`
 
-**Rust:**
-- Check for Cargo tests: `grep -E '\[dev-dependencies\]' Cargo.toml 2>/dev/null`
-- Look for test modules: `find . -name "*.rs" -exec grep -l "#\[cfg(test)\]" {} \; 2>/dev/null | head -5`
+**Rust：**
+- 检查 Cargo 测试：`grep -E '\[dev-dependencies\]' Cargo.toml 2>/dev/null`
+- 查找测试模块：`find . -name "*.rs" -exec grep -l "#\[cfg(test)\]" {} \; 2>/dev/null | head -5`
 
-**Go:**
-- Check for test files: `find . -name "*_test.go" 2>/dev/null | head -5`
-- Check go.mod exists: `test -f go.mod && echo "Go module found"`
+**Go：**
+- 检查测试文件：`find . -name "*_test.go" 2>/dev/null | head -5`
+- 检查 go.mod 存在：`test -f go.mod && echo "找到 Go 模块"`
 
-**PHP:**
-- Check for PHPUnit: `find . -name "phpunit.xml" -o -name "phpunit.xml.dist" -o -name "composer.json" -exec grep -l "phpunit" {} \; 2>/dev/null`
-- Check for Pest: `find . -name "composer.json" -exec grep -l "pestphp/pest" {} \; 2>/dev/null`
-- Look for test directories: `find . -type d \( -name "tests" -o -name "test" \) -maxdepth 3 2>/dev/null`
+**PHP：**
+- 检查 PHPUnit：`find . -name "phpunit.xml" -o -name "phpunit.xml.dist" -o -name "composer.json" -exec grep -l "phpunit" {} \; 2>/dev/null`
+- 检查 Pest：`find . -name "composer.json" -exec grep -l "pestphp/pest" {} \; 2>/dev/null`
+- 查找测试目录：`find . -type d \( -name "tests" -o -name "test" \) -maxdepth 3 2>/dev/null`
 
-**C#/.NET:**
-- Check for MSTest/NUnit/xUnit: `find . -name "*.csproj" -exec grep -l -E "Microsoft\.NET\.Test|NUnit|xunit" {} \; 2>/dev/null`
-- Check for test projects: `find . -name "*.csproj" -exec grep -l "<IsTestProject>true</IsTestProject>" {} \; 2>/dev/null`
-- Look for solution files: `find . -name "*.sln" 2>/dev/null`
+**C#/.NET：**
+- 检查 MSTest/NUnit/xUnit：`find . -name "*.csproj" -exec grep -l -E "Microsoft\.NET\.Test|NUnit|xunit" {} \; 2>/dev/null`
+- 检查测试项目：`find . -name "*.csproj" -exec grep -l "<IsTestProject>true</IsTestProject>" {} \; 2>/dev/null`
+- 查找解决方案文件：`find . -name "*.sln" 2>/dev/null`
 
-**Java:**
-- Check for JUnit (Maven): `find . -name "pom.xml" -exec grep -l "junit" {} \; 2>/dev/null`
-- Check for JUnit (Gradle): `find . -name "build.gradle" -o -name "build.gradle.kts" -exec grep -l -E "junit|testImplementation" {} \; 2>/dev/null`
-- Look for test directories: `find . -path "*/src/test/java" -type d 2>/dev/null`
+**Java：**
+- 检查 JUnit (Maven)：`find . -name "pom.xml" -exec grep -l "junit" {} \; 2>/dev/null`
+- 检查 JUnit (Gradle)：`find . -name "build.gradle" -o -name "build.gradle.kts" -exec grep -l -E "junit|testImplementation" {} \; 2>/dev/null`
+- 查找测试目录：`find . -path "*/src/test/java" -type d 2>/dev/null`
 
-**Kotlin:**
-- Check for Kotlin tests: `find . -name "build.gradle.kts" -exec grep -l -E "kotlin.*test|spek" {} \; 2>/dev/null`
-- Look for Kotlin test files: `find . -name "*Test.kt" -o -name "*Spec.kt" 2>/dev/null | head -5`
+**Kotlin：**
+- 检查 Kotlin 测试：`find . -name "build.gradle.kts" -exec grep -l -E "kotlin.*test|spek" {} \; 2>/dev/null`
+- 查找 Kotlin 测试文件：`find . -name "*Test.kt" -o -name "*Spec.kt" 2>/dev/null | head -5`
 
-**Swift:**
-- Check for XCTest: `find . -name "Package.swift" -exec grep -l "XCTest" {} \; 2>/dev/null`
-- Check for Xcode test targets: `find . -name "*.xcodeproj" -o -name "*.xcworkspace" 2>/dev/null`
-- Look for test files: `find . -name "*Test.swift" -o -name "*Tests.swift" 2>/dev/null | head -5`
+**Swift：**
+- 检查 XCTest：`find . -name "Package.swift" -exec grep -l "XCTest" {} \; 2>/dev/null`
+- 检查 Xcode 测试目标：`find . -name "*.xcodeproj" -o -name "*.xcworkspace" 2>/dev/null`
+- 查找测试文件：`find . -name "*Test.swift" -o -name "*Tests.swift" 2>/dev/null | head -5`
 
-**Dart/Flutter:**
-- Check for Flutter tests: `test -f pubspec.yaml && grep -q "flutter_test" pubspec.yaml && echo "Flutter test found"`
-- Look for test files: `find . -name "*_test.dart" 2>/dev/null | head -5`
-- Check for test directory: `test -d test && echo "Test directory found"`
+**Dart/Flutter：**
+- 检查 Flutter 测试：`test -f pubspec.yaml && grep -q "flutter_test" pubspec.yaml && echo "找到 Flutter 测试"`
+- 查找测试文件：`find . -name "*_test.dart" 2>/dev/null | head -5`
+- 检查测试目录：`test -d test && echo "找到测试目录"`
 
-**C/C++:**
-- Check for GoogleTest: `find . -name "CMakeLists.txt" -exec grep -l -E "gtest|GTest" {} \; 2>/dev/null`
-- Check for Catch2: `find . -name "CMakeLists.txt" -exec grep -l "Catch2" {} \; 2>/dev/null`
-- Look for test files: `find . -name "*test.cpp" -o -name "*test.c" -o -name "test_*.cpp" 2>/dev/null | head -5`
+**C/C++：**
+- 检查 GoogleTest：`find . -name "CMakeLists.txt" -exec grep -l -E "gtest|GTest" {} \; 2>/dev/null`
+- 检查 Catch2：`find . -name "CMakeLists.txt" -exec grep -l "Catch2" {} \; 2>/dev/null`
+- 查找测试文件：`find . -name "*test.cpp" -o -name "*test.c" -o -name "test_*.cpp" 2>/dev/null | head -5`
 
-**Ruby:**
-- Check for RSpec: `find . -name ".rspec" -o -name "spec_helper.rb" 2>/dev/null`
-- Check for Minitest: `find . -name "Gemfile" -exec grep -l "minitest" {} \; 2>/dev/null`
-- Look for test files: `find . -name "*_spec.rb" -o -name "*_test.rb" 2>/dev/null | head -5`
+**Ruby：**
+- 检查 RSpec：`find . -name ".rspec" -o -name "spec_helper.rb" 2>/dev/null`
+- 检查 Minitest：`find . -name "Gemfile" -exec grep -l "minitest" {} \; 2>/dev/null`
+- 查找测试文件：`find . -name "*_spec.rb" -o -name "*_test.rb" 2>/dev/null | head -5`
 
-### 2. Test Environment Validation
+### 2. 测试环境验证
 
-If no test framework detected:
-- Tell user: "⚠️ No test framework detected. Please specify your testing setup."
-- Ask: "What test command should I use? Examples:
+如果未检测到测试框架：
+- 告知用户："⚠️ 未检测到测试框架。请指定您的测试设置。"
+- 询问："应该使用什么测试命令？示例：
   - Node.js: npm test, pnpm test, yarn test
   - Python: pytest, python -m unittest, poetry run pytest
   - PHP: ./vendor/bin/phpunit, composer test
@@ -86,26 +86,26 @@ If no test framework detected:
   - Ruby: bundle exec rspec, rake test
   - Go: go test ./...
   - Rust: cargo test"
-- Store response for future use
+- 存储响应以供将来使用
 
-### 3. Dependency Check
+### 3. 依赖项检查
 
-**For detected framework:**
-- Node.js: Run `npm list --depth=0 2>/dev/null | grep -E "jest|mocha|chai|jasmine"`
-- Python: Run `pip list 2>/dev/null | grep -E "pytest|unittest|nose"`
-- PHP: Run `composer show 2>/dev/null | grep -E "phpunit|pestphp"`
-- Java (Maven): Run `mvn dependency:list 2>/dev/null | grep -E "junit|testng"`
-- Java (Gradle): Run `./gradlew dependencies --configuration testImplementation 2>/dev/null | grep -E "junit|testng"`
-- C#/.NET: Run `dotnet list package 2>/dev/null | grep -E "Microsoft.NET.Test|NUnit|xunit"`
-- Ruby: Run `bundle list 2>/dev/null | grep -E "rspec|minitest"`
-- Dart/Flutter: Run `flutter pub deps 2>/dev/null | grep flutter_test`
-- Verify test dependencies are installed
+**对于检测到的框架：**
+- Node.js: 运行 `npm list --depth=0 2>/dev/null | grep -E "jest|mocha|chai|jasmine"`
+- Python: 运行 `pip list 2>/dev/null | grep -E "pytest|unittest|nose"`
+- PHP: 运行 `composer show 2>/dev/null | grep -E "phpunit|pestphp"`
+- Java (Maven): 运行 `mvn dependency:list 2>/dev/null | grep -E "junit|testng"`
+- Java (Gradle): 运行 `./gradlew dependencies --configuration testImplementation 2>/dev/null | grep -E "junit|testng"`
+- C#/.NET: 运行 `dotnet list package 2>/dev/null | grep -E "Microsoft.NET.Test|NUnit|xunit"`
+- Ruby: 运行 `bundle list 2>/dev/null | grep -E "rspec|minitest"`
+- Dart/Flutter: 运行 `flutter pub deps 2>/dev/null | grep flutter_test`
+- 验证测试依赖项已安装
 
-If dependencies missing:
-- Tell user: "❌ Test dependencies not installed"
-- Suggest installation commands:
-  - Node.js: "npm install" or "pnpm install"
-  - Python: "pip install -r requirements.txt" or "poetry install"
+如果缺少依赖项：
+- 告知用户："❌ 未安装测试依赖项"
+- 建议安装命令：
+  - Node.js: "npm install" 或 "pnpm install"
+  - Python: "pip install -r requirements.txt" 或 "poetry install"
   - PHP: "composer install"
   - Java (Maven): "mvn clean install"
   - Java (Gradle): "./gradlew build"
@@ -115,11 +115,11 @@ If dependencies missing:
   - Swift: "swift package resolve"
   - C/C++: "mkdir build && cd build && cmake .. && make"
 
-## Instructions
+## 说明
 
-### 1. Framework-Specific Configuration
+### 1. 框架特定配置
 
-Based on detected framework, create test configuration:
+根据检测到的框架创建测试配置：
 
 #### JavaScript/Node.js (Jest)
 ```yaml
@@ -293,16 +293,16 @@ environment:
   RAILS_ENV: test
 ```
 
-### 2. Test Discovery
+### 2. 测试发现
 
-Scan for test files:
-- Count total test files found
-- Identify test naming patterns used
-- Note any test utilities or helpers
-- Check for test fixtures or data
+扫描测试文件：
+- 计数找到的测试文件总数
+- 识别使用的测试命名模式
+- 注意任何测试工具或辅助程序
+- 检查测试 fixture 或数据
 
 ```bash
-# Examples by language:
+# 按语言示例：
 
 # JavaScript/TypeScript
 find . -path "*/node_modules" -prune -o -name "*.test.js" -o -name "*.spec.js" -o -name "*.test.ts" -o -name "*.spec.ts" | wc -l
@@ -338,167 +338,167 @@ find . -name "*_test.go" | wc -l
 find . -name "*.rs" -exec grep -l "#\[cfg(test)\]" {} \; | wc -l
 ```
 
-### 3. Create Test Runner Configuration
+### 3. 创建测试运行器配置
 
-Create `.claude/testing-config.md` with discovered information:
+使用发现的信息创建 `.claude/testing-config.md`：
 
 ```markdown
 ---
 framework: {detected_framework}
 test_command: {detected_command}
-created: [Use REAL datetime from: date -u +"%Y-%m-%dT%H:%M:%SZ"]
+created: [使用真实日期时间：date -u +"%Y-%m-%dT%H:%M:%SZ"]
 ---
 
-# Testing Configuration
+# 测试配置
 
-## Framework
-- Type: {framework_name}
-- Version: {framework_version}
-- Config File: {config_file_path}
+## 框架
+- 类型：{framework_name}
+- 版本：{framework_version}
+- 配置文件：{config_file_path}
 
-## Test Structure
-- Test Directory: {test_dir}
-- Test Files: {count} files found
-- Naming Pattern: {pattern}
+## 测试结构
+- 测试目录：{test_dir}
+- 测试文件：找到 {count} 个文件
+- 命名模式：{pattern}
 
-## Commands
-- Run All Tests: `{full_test_command}`
-- Run Specific Test: `{specific_test_command}`
-- Run with Debugging: `{debug_command}`
+## 命令
+- 运行所有测试：`{full_test_command}`
+- 运行特定测试：`{specific_test_command}`
+- 调试运行：`{debug_command}`
 
-## Environment
-- Required ENV vars: {list}
-- Test Database: {if applicable}
-- Test Servers: {if applicable}
+## 环境
+- 必需的环境变量：{list}
+- 测试数据库：{如适用}
+- 测试服务器：{如适用}
 
-## Test Runner Agent Configuration
-- Use verbose output for debugging
-- Run tests sequentially (no parallel)
-- Capture full stack traces
-- No mocking - use real implementations
-- Wait for each test to complete
+## Test Runner 代理配置
+- 使用详细输出进行调试
+- 顺序运行测试（无并行）
+- 捕获完整堆栈跟踪
+- 无模拟 - 使用真实实现
+- 等待每个测试完成
 ```
 
-### 4. Configure Test-Runner Agent
+### 4. 配置 Test-Runner 代理
 
-Prepare agent context based on framework:
+根据框架准备代理上下文：
 
 ```markdown
-# Test-Runner Agent Configuration
+# Test-Runner 代理配置
 
-## Project Testing Setup
-- Framework: {framework}
-- Test Location: {directories}
-- Total Tests: {count}
-- Last Run: Never
+## 项目测试设置
+- 框架：{framework}
+- 测试位置：{directories}
+- 总测试数：{count}
+- 最后运行：从未
 
-## Execution Rules
-1. Always use the test-runner agent from `.claude/agents/test-runner.md`
-2. Run with maximum verbosity for debugging
-3. No mock services - use real implementations
-4. Execute tests sequentially - no parallel execution
-5. Capture complete output including stack traces
-6. If test fails, analyze test structure before assuming code issue
-7. Report detailed failure analysis with context
+## 执行规则
+1. 始终使用 `.claude/agents/test-runner.md` 中的 test-runner 代理
+2. 以最大详细度运行以进行调试
+3. 无模拟服务 - 使用真实实现
+4. 顺序执行测试 - 无并行执行
+5. 捕获完整输出，包括堆栈跟踪
+6. 如果测试失败，在假设代码问题之前分析测试结构
+7. 报告带有上下文的详细失败分析
 
-## Test Command Templates
-- Full Suite: `{full_command}`
-- Single File: `{single_file_command}`
-- Pattern Match: `{pattern_command}`
-- Watch Mode: `{watch_command}` (if available)
+## 测试命令模板
+- 完整套件：`{full_command}`
+- 单个文件：`{single_file_command}`
+- 模式匹配：`{pattern_command}`
+- 监视模式：`{watch_command}`（如可用）
 
-## Common Issues to Check
-- Environment variables properly set
-- Test database/services running
-- Dependencies installed
-- Proper file permissions
-- Clean test state between runs
+## 需要检查的常见问题
+- 环境变量正确设置
+- 测试数据库/服务运行
+- 已安装依赖项
+- 适当的文件权限
+- 运行之间的清洁测试状态
 ```
 
-### 5. Validation Steps
+### 5. 验证步骤
 
-After configuration:
-- Try running a simple test to validate setup
-- Check if test command works: `{test_command} --version` or equivalent
-- Verify test files are discoverable
-- Ensure no permission issues
+配置后：
+- 尝试运行一个简单的测试来验证设置
+- 检查测试命令是否工作：`{test_command} --version` 或等效命令
+- 验证测试文件可发现
+- 确保没有权限问题
 
-### 6. Output Summary
+### 6. 输出摘要
 
 ```
-🧪 Testing Environment Primed
+🧪 测试环境已准备好
 
-🔍 Detection Results:
-  ✅ Framework: {framework_name} {version}
-  ✅ Test Files: {count} files in {directories}
-  ✅ Config: {config_file}
-  ✅ Dependencies: All installed
+🔍 检测结果：
+  ✅ 框架：{framework_name} {version}
+  ✅ 测试文件：{directories} 中的 {count} 个文件
+  ✅ 配置：{config_file}
+  ✅ 依赖项：全部已安装
 
-📋 Test Structure:
-  - Pattern: {test_file_pattern}
-  - Directories: {test_directories}
-  - Utilities: {test_helpers}
+📋 测试结构：
+  - 模式：{test_file_pattern}
+  - 目录：{test_directories}
+  - 工具：{test_helpers}
 
-🤖 Agent Configuration:
-  ✅ Test-runner agent configured
-  ✅ Verbose output enabled
-  ✅ Sequential execution set
-  ✅ Real services (no mocks)
+🤖 代理配置：
+  ✅ Test-runner 代理已配置
+  ✅ 详细输出已启用
+  ✅ 顺序执行已设置
+  ✅ 真实服务（无模拟）
 
-⚡ Ready Commands:
-  - Run all tests: /testing:run
-  - Run specific: /testing:run {test_file}
-  - Run pattern: /testing:run {pattern}
+⚡ 就绪命令：
+  - 运行所有测试：/testing:run
+  - 运行特定：/testing:run {test_file}
+  - 运行模式：/testing:run {pattern}
 
-💡 Tips:
-  - Always run tests with verbose output
-  - Check test structure if tests fail
-  - Use real services, not mocks
-  - Let each test complete fully
+💡 提示：
+  - 始终以详细输出运行测试
+  - 如果测试失败，检查测试结构
+  - 使用真实服务，不使用模拟
+  - 让每个测试完全完成
 ```
 
-### 7. Error Handling
+### 7. 错误处理
 
-**Common Issues:**
+**常见问题：**
 
-**No Framework Detected:**
-- Message: "⚠️ No test framework found"
-- Solution: "Please specify test command manually"
-- Store user's response for future use
+**未检测到框架：**
+- 消息："⚠️ 未找到测试框架"
+- 解决方案："请手动指定测试命令"
+- 存储用户的响应以供将来使用
 
-**Missing Dependencies:**
-- Message: "❌ Test framework not installed"
-- Solution: "Install dependencies first based on project type:"
-  - Node.js: "npm install" or "pnpm install"
-  - Python: "pip install -r requirements.txt" or "poetry install"
+**缺少依赖项：**
+- 消息："❌ 未安装测试框架"
+- 解决方案："根据项目类型首先安装依赖项："
+  - Node.js: "npm install" 或 "pnpm install"
+  - Python: "pip install -r requirements.txt" 或 "poetry install"
   - PHP: "composer install"
-  - Java: "mvn clean install" or "./gradlew build"
+  - Java: "mvn clean install" 或 "./gradlew build"
   - C#/.NET: "dotnet restore"
   - Ruby: "bundle install"
   - Dart/Flutter: "flutter pub get"
 
-**No Test Files:**
-- Message: "⚠️ No test files found"
-- Solution: "Create tests first or check test directory location"
+**未找到测试文件：**
+- 消息："⚠️ 未找到测试文件"
+- 解决方案："首先创建测试或检查测试目录位置"
 
-**Permission Issues:**
-- Message: "❌ Cannot access test files"
-- Solution: "Check file permissions"
+**权限问题：**
+- 消息："❌ 无法访问测试文件"
+- 解决方案："检查文件权限"
 
-### 8. Save Configuration
+### 8. 保存配置
 
-If successful, save configuration for future sessions:
-- Store in `.claude/testing-config.md`
-- Include all discovered settings
-- Update on subsequent runs if changes detected
+如果成功，保存配置以供将来会话使用：
+- 存储在 `.claude/testing-config.md`
+- 包含所有发现的设置
+- 如果检测到更改，则在后续运行时更新
 
-## Important Notes
+## 重要说明
 
-- **Always detect** rather than assume test framework
-- **Validate dependencies** before claiming ready
-- **Configure for debugging** - verbose output is critical
-- **No mocking** - use real services for accurate testing
-- **Sequential execution** - avoid parallel test issues
-- **Store configuration** for consistent future runs
+- **始终检测** 而不是假设测试框架
+- **在声明准备就绪之前验证依赖项**
+- **为调试配置** - 详细输出至关重要
+- **无模拟** - 使用真实服务进行准确测试
+- **顺序执行** - 避免并行测试问题
+- **存储配置** 以实现一致的未来运行
 
 $ARGUMENTS

@@ -4,99 +4,99 @@ allowed-tools: Bash, Read, Write, LS
 
 # Clean
 
-Clean up completed work and archive old epics.
+清理已完成的工作并归档旧的 epic。
 
-## Usage
+## 用法
 ```
 /pm:clean [--dry-run]
 ```
 
-Options:
-- `--dry-run` - Show what would be cleaned without doing it
+选项：
+- `--dry-run` - 显示将要清理的内容但不实际执行
 
-## Instructions
+## 说明
 
-### 1. Identify Completed Epics
+### 1. 识别已完成的 Epic
 
-Find epics with:
-- `status: completed` in frontmatter
-- All tasks closed
-- Last update > 30 days ago
+查找符合以下条件的 epic：
+- frontmatter 中 `status: completed`
+- 所有任务已关闭
+- 最后更新距今 > 30 天
 
-### 2. Identify Stale Work
+### 2. 识别陈旧的工作
 
-Find:
-- Progress files for closed issues
-- Update directories for completed work
-- Orphaned task files (epic deleted)
-- Empty directories
+查找：
+- 已关闭 issue 的进度文件
+- 已完成工作的更新目录
+- 孤立的任务文件（epic 已删除）
+- 空目录
 
-### 3. Show Cleanup Plan
+### 3. 显示清理计划
 
 ```
-🧹 Cleanup Plan
+🧹 清理计划
 
-Completed Epics to Archive:
-  {epic_name} - Completed {days} days ago
-  {epic_name} - Completed {days} days ago
-  
-Stale Progress to Remove:
-  {count} progress files for closed issues
-  
-Empty Directories:
+要归档的已完成 Epic：
+  {epic_name} - {days} 天前完成
+  {epic_name} - {days} 天前完成
+
+要删除的陈旧进度：
+  {count} 个已关闭 issue 的进度文件
+
+空目录：
   {list_of_empty_dirs}
-  
-Space to Recover: ~{size}KB
 
-{If --dry-run}: This is a dry run. No changes made.
-{Otherwise}: Proceed with cleanup? (yes/no)
+可恢复空间：约 {size}KB
+
+{如果是 --dry-run}：这是模拟运行，未做任何更改。
+{否则}：继续清理？(yes/no)
 ```
 
-### 4. Execute Cleanup
+### 4. 执行清理
 
-If user confirms:
+如果用户确认：
 
-**Archive Epics:**
+**归档 Epic：**
 ```bash
 mkdir -p .claude/epics/.archived
 mv .claude/epics/{completed_epic} .claude/epics/.archived/
 ```
 
-**Remove Stale Files:**
-- Delete progress files for closed issues > 30 days
-- Remove empty update directories
-- Clean up orphaned files
+**删除陈旧文件：**
+- 删除超过 30 天的已关闭 issue 的进度文件
+- 删除空的更新目录
+- 清理孤立文件
 
-**Create Archive Log:**
-Create `.claude/epics/.archived/archive-log.md`:
+**创建归档日志：**
+创建 `.claude/epics/.archived/archive-log.md`：
 ```markdown
-# Archive Log
+# 归档日志
 
 ## {current_date}
-- Archived: {epic_name} (completed {date})
-- Removed: {count} stale progress files
-- Cleaned: {count} empty directories
+- 已归档：{epic_name}（完成于 {date}）
+- 已删除：{count} 个陈旧进度文件
+- 已清理：{count} 个空目录
 ```
 
-### 5. Output
+### 5. 输出
 
 ```
-✅ Cleanup Complete
+✅ 清理完成
 
-Archived:
-  {count} completed epics
-  
-Removed:
-  {count} stale files
-  {count} empty directories
-  
-Space recovered: {size}KB
+已归档：
+  {count} 个已完成的 epic
 
-System is clean and organized.
+已删除：
+  {count} 个陈旧文件
+  {count} 个空目录
+
+已恢复空间：{size}KB
+
+系统已清理并整理完毕。
 ```
 
-## Important Notes
+## 重要提示
 
-Always offer --dry-run to preview changes.
-Never delete PRDs or incomplete work.
-Keep archive log for history.
+始终提供 --dry-run 选项以预览更改。
+永远不要删除 PRD 或未完成的工作。
+保留归档日志以便历史追溯。

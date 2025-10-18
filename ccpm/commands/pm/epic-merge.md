@@ -2,103 +2,103 @@
 allowed-tools: Bash, Read, Write
 ---
 
-# Epic Merge
+# Epic 合并
 
-Merge completed epic from worktree back to main branch.
+将已完成的 epic 从工作树合并回主分支。
 
-## Usage
+## 用法
 ```
 /pm:epic-merge <epic_name>
 ```
 
-## Quick Check
+## 快速检查
 
-1. **Verify worktree exists:**
+1. **验证工作树存在：**
    ```bash
-   git worktree list | grep "epic-$ARGUMENTS" || echo "❌ No worktree for epic: $ARGUMENTS"
+   git worktree list | grep "epic-$ARGUMENTS" || echo "❌ Epic 没有工作树：$ARGUMENTS"
    ```
 
-2. **Check for active agents:**
-   Read `.claude/epics/$ARGUMENTS/execution-status.md`
-   If active agents exist: "⚠️ Active agents detected. Stop them first with: /pm:epic-stop $ARGUMENTS"
+2. **检查活跃代理：**
+   读取 `.claude/epics/$ARGUMENTS/execution-status.md`
+   如果存在活跃代理："⚠️ 检测到活跃代理。先用以下命令停止它们：/pm:epic-stop $ARGUMENTS"
 
-## Instructions
+## 说明
 
-### 1. Pre-Merge Validation
+### 1. 合并前验证
 
-Navigate to worktree and check status:
+导航到工作树并检查状态：
 ```bash
 cd ../epic-$ARGUMENTS
 
-# Check for uncommitted changes
+# 检查未提交的更改
 if [[ $(git status --porcelain) ]]; then
-  echo "⚠️ Uncommitted changes in worktree:"
+  echo "⚠️ 工作树中有未提交的更改："
   git status --short
-  echo "Commit or stash changes before merging"
+  echo "合并前请提交或暂存更改"
   exit 1
 fi
 
-# Check branch status
+# 检查分支状态
 git fetch origin
 git status -sb
 ```
 
-### 2. Run Tests (Optional but Recommended)
+### 2. 运行测试（可选但推荐）
 
 ```bash
-# Look for test commands based on project type
+# 根据项目类型查找测试命令
 if [ -f package.json ]; then
-  npm test || echo "⚠️ Tests failed. Continue anyway? (yes/no)"
+  npm test || echo "⚠️ 测试失败。仍要继续吗？(yes/no)"
 elif [ -f pom.xml ]; then
-  mvn test || echo "⚠️ Tests failed. Continue anyway? (yes/no)"
+  mvn test || echo "⚠️ 测试失败。仍要继续吗？(yes/no)"
 elif [ -f build.gradle ] || [ -f build.gradle.kts ]; then
-  ./gradlew test || echo "⚠️ Tests failed. Continue anyway? (yes/no)"
+  ./gradlew test || echo "⚠️ 测试失败。仍要继续吗？(yes/no)"
 elif [ -f composer.json ]; then
-  ./vendor/bin/phpunit || echo "⚠️ Tests failed. Continue anyway? (yes/no)"
+  ./vendor/bin/phpunit || echo "⚠️ 测试失败。仍要继续吗？(yes/no)"
 elif [ -f *.sln ] || [ -f *.csproj ]; then
-  dotnet test || echo "⚠️ Tests failed. Continue anyway? (yes/no)"
+  dotnet test || echo "⚠️ 测试失败。仍要继续吗？(yes/no)"
 elif [ -f Cargo.toml ]; then
-  cargo test || echo "⚠️ Tests failed. Continue anyway? (yes/no)"
+  cargo test || echo "⚠️ 测试失败。仍要继续吗？(yes/no)"
 elif [ -f go.mod ]; then
-  go test ./... || echo "⚠️ Tests failed. Continue anyway? (yes/no)"
+  go test ./... || echo "⚠️ 测试失败。仍要继续吗？(yes/no)"
 elif [ -f Gemfile ]; then
-  bundle exec rspec || bundle exec rake test || echo "⚠️ Tests failed. Continue anyway? (yes/no)"
+  bundle exec rspec || bundle exec rake test || echo "⚠️ 测试失败。仍要继续吗？(yes/no)"
 elif [ -f pubspec.yaml ]; then
-  flutter test || echo "⚠️ Tests failed. Continue anyway? (yes/no)"
+  flutter test || echo "⚠️ 测试失败。仍要继续吗？(yes/no)"
 elif [ -f Package.swift ]; then
-  swift test || echo "⚠️ Tests failed. Continue anyway? (yes/no)"
+  swift test || echo "⚠️ 测试失败。仍要继续吗？(yes/no)"
 elif [ -f CMakeLists.txt ]; then
-  cd build && ctest || echo "⚠️ Tests failed. Continue anyway? (yes/no)"
+  cd build && ctest || echo "⚠️ 测试失败。仍要继续吗？(yes/no)"
 elif [ -f Makefile ]; then
-  make test || echo "⚠️ Tests failed. Continue anyway? (yes/no)"
+  make test || echo "⚠️ 测试失败。仍要继续吗？(yes/no)"
 fi
 ```
 
-### 3. Update Epic Documentation
+### 3. 更新 Epic 文档
 
-Get current datetime: `date -u +"%Y-%m-%dT%H:%M:%SZ"`
+获取当前日期时间：`date -u +"%Y-%m-%dT%H:%M:%SZ"`
 
-Update `.claude/epics/$ARGUMENTS/epic.md`:
-- Set status to "completed"
-- Update completion date
-- Add final summary
+更新 `.claude/epics/$ARGUMENTS/epic.md`：
+- 将状态设置为 "completed"
+- 更新完成日期
+- 添加最终摘要
 
-### 4. Attempt Merge
+### 4. 尝试合并
 
 ```bash
-# Return to main repository
+# 返回主仓库
 cd {main-repo-path}
 
-# Ensure main is up to date
+# 确保 main 是最新的
 git checkout main
 git pull origin main
 
-# Attempt merge
-echo "Merging epic/$ARGUMENTS to main..."
+# 尝试合并
+echo "正在将 epic/$ARGUMENTS 合并到 main..."
 git merge epic/$ARGUMENTS --no-ff -m "Merge epic: $ARGUMENTS
 
-Completed features:
-# Generate feature list
+已完成的功能：
+# 生成功能列表
 feature_list=""
 if [ -d ".claude/epics/$ARGUMENTS" ]; then
   cd .claude/epics/$ARGUMENTS
@@ -112,7 +112,7 @@ fi
 
 echo "$feature_list"
 
-# Extract epic issue number
+# 提取 epic issue 编号
 epic_github_line=$(grep 'github:' .claude/epics/$ARGUMENTS/epic.md 2>/dev/null || true)
 if [ -n "$epic_github_line" ]; then
   epic_issue=$(echo "$epic_github_line" | grep -oE '[0-9]+' || true)
@@ -122,63 +122,63 @@ if [ -n "$epic_github_line" ]; then
 fi"
 ```
 
-### 5. Handle Merge Conflicts
+### 5. 处理合并冲突
 
-If merge fails with conflicts:
+如果合并失败并出现冲突：
 ```bash
-# Check conflict status
+# 检查冲突状态
 git status
 
 echo "
-❌ Merge conflicts detected!
+❌ 检测到合并冲突！
 
-Conflicts in:
+冲突文件：
 $(git diff --name-only --diff-filter=U)
 
-Options:
-1. Resolve manually:
-   - Edit conflicted files
+选项：
+1. 手动解决：
+   - 编辑冲突文件
    - git add {files}
    - git commit
-   
-2. Abort merge:
+
+2. 中止合并：
    git merge --abort
-   
-3. Get help:
+
+3. 获取帮助：
    /pm:epic-resolve $ARGUMENTS
 
-Worktree preserved at: ../epic-$ARGUMENTS
+工作树保留在：../epic-$ARGUMENTS
 "
 exit 1
 ```
 
-### 6. Post-Merge Cleanup
+### 6. 合并后清理
 
-If merge succeeds:
+如果合并成功：
 ```bash
-# Push to remote
+# 推送到远程
 git push origin main
 
-# Clean up worktree
+# 清理工作树
 git worktree remove ../epic-$ARGUMENTS
-echo "✅ Worktree removed: ../epic-$ARGUMENTS"
+echo "✅ 工作树已移除：../epic-$ARGUMENTS"
 
-# Delete branch
+# 删除分支
 git branch -d epic/$ARGUMENTS
 git push origin --delete epic/$ARGUMENTS 2>/dev/null || true
 
-# Archive epic locally
+# 归档本地 epic
 mkdir -p .claude/epics/archived/
 mv .claude/epics/$ARGUMENTS .claude/epics/archived/
-echo "✅ Epic archived: .claude/epics/archived/$ARGUMENTS"
+echo "✅ Epic 已归档：.claude/epics/archived/$ARGUMENTS"
 ```
 
-### 7. Update GitHub Issues
+### 7. 更新 GitHub Issues
 
-Close related issues:
+关闭相关 issues：
 ```bash
-# Get issue numbers from epic
-# Extract epic issue number
+# 从 epic 获取 issue 编号
+# 提取 epic issue 编号
 epic_github_line=$(grep 'github:' .claude/epics/archived/$ARGUMENTS/epic.md 2>/dev/null || true)
 if [ -n "$epic_github_line" ]; then
   epic_issue=$(echo "$epic_github_line" | grep -oE '[0-9]+$' || true)
@@ -186,13 +186,13 @@ else
   epic_issue=""
 fi
 
-# Close epic issue
-gh issue close $epic_issue -c "Epic completed and merged to main"
+# 关闭 epic issue
+gh issue close $epic_issue -c "Epic 已完成并合并到 main"
 
-# Close task issues
+# 关闭任务 issues
 for task_file in .claude/epics/archived/$ARGUMENTS/[0-9]*.md; do
   [ -f "$task_file" ] || continue
-  # Extract task issue number
+  # 提取任务 issue 编号
   task_github_line=$(grep 'github:' "$task_file" 2>/dev/null || true)
   if [ -n "$task_github_line" ]; then
     issue_num=$(echo "$task_github_line" | grep -oE '[0-9]+$' || true)
@@ -200,62 +200,62 @@ for task_file in .claude/epics/archived/$ARGUMENTS/[0-9]*.md; do
     issue_num=""
   fi
   if [ ! -z "$issue_num" ]; then
-    gh issue close $issue_num -c "Completed in epic merge"
+    gh issue close $issue_num -c "在 epic 合并中完成"
   fi
 done
 ```
 
-### 8. Final Output
+### 8. 最终输出
 
 ```
-✅ Epic Merged Successfully: $ARGUMENTS
+✅ Epic 合并成功：$ARGUMENTS
 
-Summary:
-  Branch: epic/$ARGUMENTS → main
-  Commits merged: {count}
-  Files changed: {count}
-  Issues closed: {count}
-  
-Cleanup completed:
-  ✓ Worktree removed
-  ✓ Branch deleted
-  ✓ Epic archived
-  ✓ GitHub issues closed
-  
-Next steps:
-  - Deploy changes if needed
-  - Start new epic: /pm:prd-new {feature}
-  - View completed work: git log --oneline -20
+摘要：
+  分支：epic/$ARGUMENTS → main
+  合并的提交：{count}
+  更改的文件：{count}
+  关闭的 Issues：{count}
+
+清理完成：
+  ✓ 工作树已移除
+  ✓ 分支已删除
+  ✓ Epic 已归档
+  ✓ GitHub issues 已关闭
+
+下一步：
+  - 如需要部署更改
+  - 开始新 epic：/pm:prd-new {feature}
+  - 查看已完成的工作：git log --oneline -20
 ```
 
-## Conflict Resolution Help
+## 冲突解决帮助
 
-If conflicts need resolution:
+如果需要解决冲突：
 ```
-The epic branch has conflicts with main.
+epic 分支与 main 有冲突。
 
-This typically happens when:
-- Main has changed since epic started
-- Multiple epics modified same files
-- Dependencies were updated
+这通常发生在：
+- Epic 开始后 main 已更改
+- 多个 epic 修改了相同文件
+- 依赖项已更新
 
-To resolve:
-1. Open conflicted files
-2. Look for <<<<<<< markers
-3. Choose correct version or combine
-4. Remove conflict markers
+解决方法：
+1. 打开冲突文件
+2. 查找 <<<<<<< 标记
+3. 选择正确的版本或合并
+4. 移除冲突标记
 5. git add {resolved files}
 6. git commit
 7. git push
 
-Or abort and try later:
+或中止并稍后重试：
   git merge --abort
 ```
 
-## Important Notes
+## 重要注意事项
 
-- Always check for uncommitted changes first
-- Run tests before merging when possible
-- Use --no-ff to preserve epic history
-- Archive epic data instead of deleting
-- Close GitHub issues to maintain sync
+- 始终先检查未提交的更改
+- 可能时在合并前运行测试
+- 使用 --no-ff 保留 epic 历史
+- 归档 epic 数据而不是删除
+- 关闭 GitHub issues 以保持同步

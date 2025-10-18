@@ -1,15 +1,15 @@
-# Test Execution Rule
+# 测试执行规则
 
-Standard patterns for running tests across all testing commands.
+所有测试命令运行测试的标准模式。
 
-## Core Principles
+## 核心原则
 
-1. **Always use test-runner agent** from `.claude/agents/test-runner.md`
-2. **No mocking** - use real services for accurate results
-3. **Verbose output** - capture everything for debugging
-4. **Check test structure first** - before assuming code bugs
+1. **始终使用 test-runner 代理**，来自 `.claude/agents/test-runner.md`
+2. **不模拟** - 使用真实服务获得准确结果
+3. **详细输出** - 捕获所有内容以便调试
+4. **先检查测试结构** - 在假设代码错误之前
 
-## Execution Pattern
+## 执行模式
 
 ```markdown
 Execute tests for: {target}
@@ -21,16 +21,16 @@ Requirements:
 - Analyze test structure if failures occur
 ```
 
-## Output Focus
+## 输出重点
 
-### Success
-Keep it simple:
+### 成功
+保持简单：
 ```
 ✅ All tests passed ({count} tests in {time}s)
 ```
 
-### Failure
-Focus on what failed:
+### 失败
+专注于失败的内容：
 ```
 ❌ Test failures: {count}
 
@@ -39,25 +39,25 @@ Focus on what failed:
   Fix: {suggestion}
 ```
 
-## Common Issues
+## 常见问题
 
-- Test not found → Check file path
-- Timeout → Kill process, report incomplete
-- Framework missing → Install dependencies
+- 找不到测试 → 检查文件路径
+- 超时 → 终止进程，报告不完整
+- 框架缺失 → 安装依赖
 
-## Cleanup
+## 清理
 
-Always clean up after tests:
+测试后始终清理：
 ```bash
-# Kill test processes for all supported frameworks
+# 终止所有支持框架的测试进程
 pkill -f "jest|mocha|pytest|phpunit|rspec|ctest" 2>/dev/null || true
 pkill -f "mvn.*test|gradle.*test|gradlew.*test" 2>/dev/null || true
 pkill -f "dotnet.*test|cargo.*test|go.*test|swift.*test|flutter.*test" 2>/dev/null || true
 ```
 
-## Important Notes
+## 重要说明
 
-- Don't parallelize tests (avoid conflicts)
-- Let each test complete fully
-- Report failures with actionable fixes
-- Focus output on failures, not successes
+- 不要并行化测试（避免冲突）
+- 让每个测试完全完成
+- 报告失败时提供可操作的修复
+- 将输出重点放在失败上，而不是成功

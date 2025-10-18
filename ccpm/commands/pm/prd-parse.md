@@ -2,174 +2,174 @@
 allowed-tools: Bash, Read, Write, LS
 ---
 
-# PRD Parse
+# PRD 解析
 
-Convert PRD to technical implementation epic.
+将 PRD 转换为技术实现 epic。
 
-## Usage
+## 用法
 ```
 /pm:prd-parse <feature_name>
 ```
 
-## Required Rules
+## 必需规则
 
-**IMPORTANT:** Before executing this command, read and follow:
-- `.claude/rules/datetime.md` - For getting real current date/time
+**重要：**在执行此命令之前，阅读并遵循：
+- `.claude/rules/datetime.md` - 获取真实的当前日期/时间
 
-## Preflight Checklist
+## 飞行前检查清单
 
-Before proceeding, complete these validation steps.
-Do not bother the user with preflight checks progress ("I'm not going to ..."). Just do them and move on.
+在继续之前，完成这些验证步骤。
+不要用飞行前检查的进度打扰用户（"我不会..."）。只需执行它们并继续。
 
-### Validation Steps
-1. **Verify <feature_name> was provided as a parameter:**
-   - If not, tell user: "❌ <feature_name> was not provided as parameter. Please run: /pm:prd-parse <feature_name>"
-   - Stop execution if <feature_name> was not provided
+### 验证步骤
+1. **验证 <feature_name> 作为参数提供：**
+   - 如果没有，告诉用户："❌ <feature_name> 未作为参数提供。请运行：/pm:prd-parse <feature_name>"
+   - 如果未提供 <feature_name>，停止执行
 
-2. **Verify PRD exists:**
-   - Check if `.claude/prds/$ARGUMENTS.md` exists
-   - If not found, tell user: "❌ PRD not found: $ARGUMENTS. First create it with: /pm:prd-new $ARGUMENTS"
-   - Stop execution if PRD doesn't exist
+2. **验证 PRD 存在：**
+   - 检查 `.claude/prds/$ARGUMENTS.md` 是否存在
+   - 如果未找到，告诉用户："❌ PRD 未找到：$ARGUMENTS。首先使用以下命令创建它：/pm:prd-new $ARGUMENTS"
+   - 如果 PRD 不存在，停止执行
 
-3. **Validate PRD frontmatter:**
-   - Verify PRD has valid frontmatter with: name, description, status, created
-   - If frontmatter is invalid or missing, tell user: "❌ Invalid PRD frontmatter. Please check: .claude/prds/$ARGUMENTS.md"
-   - Show what's missing or invalid
+3. **验证 PRD frontmatter：**
+   - 验证 PRD 具有有效的 frontmatter，包含：name、description、status、created
+   - 如果 frontmatter 无效或缺失，告诉用户："❌ PRD frontmatter 无效。请检查：.claude/prds/$ARGUMENTS.md"
+   - 显示缺失或无效的内容
 
-4. **Check for existing epic:**
-   - Check if `.claude/epics/$ARGUMENTS/epic.md` already exists
-   - If it exists, ask user: "⚠️ Epic '$ARGUMENTS' already exists. Overwrite? (yes/no)"
-   - Only proceed with explicit 'yes' confirmation
-   - If user says no, suggest: "View existing epic with: /pm:epic-show $ARGUMENTS"
+4. **检查现有 epic：**
+   - 检查 `.claude/epics/$ARGUMENTS/epic.md` 是否已存在
+   - 如果存在，询问用户："⚠️ Epic '$ARGUMENTS' 已存在。覆盖吗？(yes/no)"
+   - 仅在明确确认 'yes' 时继续
+   - 如果用户说 no，建议："使用以下命令查看现有 epic：/pm:epic-show $ARGUMENTS"
 
-5. **Verify directory permissions:**
-   - Ensure `.claude/epics/` directory exists or can be created
-   - If cannot create, tell user: "❌ Cannot create epic directory. Please check permissions."
+5. **验证目录权限：**
+   - 确保 `.claude/epics/` 目录存在或可以创建
+   - 如果无法创建，告诉用户："❌ 无法创建 epic 目录。请检查权限。"
 
-## Instructions
+## 说明
 
-You are a technical lead converting a Product Requirements Document into a detailed implementation epic for: **$ARGUMENTS**
+您是技术负责人，正在将产品需求文档转换为以下内容的详细实现 epic：**$ARGUMENTS**
 
-### 1. Read the PRD
-- Load the PRD from `.claude/prds/$ARGUMENTS.md`
-- Analyze all requirements and constraints
-- Understand the user stories and success criteria
-- Extract the PRD description from frontmatter
+### 1. 读取 PRD
+- 从 `.claude/prds/$ARGUMENTS.md` 加载 PRD
+- 分析所有需求和约束
+- 了解用户故事和成功标准
+- 从 frontmatter 提取 PRD 描述
 
-### 2. Technical Analysis
-- Identify architectural decisions needed
-- Determine technology stack and approaches
-- Map functional requirements to technical components
-- Identify integration points and dependencies
+### 2. 技术分析
+- 识别所需的架构决策
+- 确定技术栈和方法
+- 将功能需求映射到技术组件
+- 识别集成点和依赖关系
 
-### 3. File Format with Frontmatter
-Create the epic file at: `.claude/epics/$ARGUMENTS/epic.md` with this exact structure:
+### 3. 带 Frontmatter 的文件格式
+在以下位置创建 epic 文件：`.claude/epics/$ARGUMENTS/epic.md`，使用以下确切结构：
 
 ```markdown
 ---
 name: $ARGUMENTS
 status: backlog
-created: [Current ISO date/time]
+created: [当前 ISO 日期/时间]
 progress: 0%
 prd: .claude/prds/$ARGUMENTS.md
-github: [Will be updated when synced to GitHub]
+github: [同步到 GitHub 时将更新]
 ---
 
-# Epic: $ARGUMENTS
+# Epic：$ARGUMENTS
 
-## Overview
-Brief technical summary of the implementation approach
+## 概览
+实现方法的简要技术摘要
 
-## Architecture Decisions
-- Key technical decisions and rationale
-- Technology choices
-- Design patterns to use
+## 架构决策
+- 关键技术决策和理由
+- 技术选择
+- 要使用的设计模式
 
-## Technical Approach
-### Frontend Components
-- UI components needed
-- State management approach
-- User interaction patterns
+## 技术方法
+### 前端组件
+- 所需的 UI 组件
+- 状态管理方法
+- 用户交互模式
 
-### Backend Services
-- API endpoints required
-- Data models and schema
-- Business logic components
+### 后端服务
+- 所需的 API 端点
+- 数据模型和架构
+- 业务逻辑组件
 
-### Infrastructure
-- Deployment considerations
-- Scaling requirements
-- Monitoring and observability
+### 基础设施
+- 部署考虑
+- 扩展需求
+- 监控和可观察性
 
-## Implementation Strategy
-- Development phases
-- Risk mitigation
-- Testing approach
+## 实现策略
+- 开发阶段
+- 风险缓解
+- 测试方法
 
-## Task Breakdown Preview
-High-level task categories that will be created:
-- [ ] Category 1: Description
-- [ ] Category 2: Description
-- [ ] etc.
+## 任务分解预览
+将创建的高级任务类别：
+- [ ] 类别 1：描述
+- [ ] 类别 2：描述
+- [ ] 等等
 
-## Dependencies
-- External service dependencies
-- Internal team dependencies
-- Prerequisite work
+## 依赖关系
+- 外部服务依赖
+- 内部团队依赖
+- 前置工作
 
-## Success Criteria (Technical)
-- Performance benchmarks
-- Quality gates
-- Acceptance criteria
+## 成功标准（技术）
+- 性能基准
+- 质量关卡
+- 验收标准
 
-## Estimated Effort
-- Overall timeline estimate
-- Resource requirements
-- Critical path items
+## 预估工作量
+- 总体时间线估算
+- 资源需求
+- 关键路径项
 ```
 
-### 4. Frontmatter Guidelines
-- **name**: Use the exact feature name (same as $ARGUMENTS)
-- **status**: Always start with "backlog" for new epics
-- **created**: Get REAL current datetime by running: `date -u +"%Y-%m-%dT%H:%M:%SZ"`
-- **progress**: Always start with "0%" for new epics
-- **prd**: Reference the source PRD file path
-- **github**: Leave placeholder text - will be updated during sync
+### 4. Frontmatter 指南
+- **name**：使用确切的功能名称（与 $ARGUMENTS 相同）
+- **status**：新 epic 始终从 "backlog" 开始
+- **created**：运行以下命令获取真实当前日期时间：`date -u +"%Y-%m-%dT%H:%M:%SZ"`
+- **progress**：新 epic 始终从 "0%" 开始
+- **prd**：引用源 PRD 文件路径
+- **github**：留下占位符文本 - 将在同步期间更新
 
-### 5. Output Location
-Create the directory structure if it doesn't exist:
-- `.claude/epics/$ARGUMENTS/` (directory)
-- `.claude/epics/$ARGUMENTS/epic.md` (epic file)
+### 5. 输出位置
+如果不存在，创建目录结构：
+- `.claude/epics/$ARGUMENTS/`（目录）
+- `.claude/epics/$ARGUMENTS/epic.md`（epic 文件）
 
-### 6. Quality Validation
+### 6. 质量验证
 
-Before saving the epic, verify:
-- [ ] All PRD requirements are addressed in the technical approach
-- [ ] Task breakdown categories cover all implementation areas
-- [ ] Dependencies are technically accurate
-- [ ] Effort estimates are realistic
-- [ ] Architecture decisions are justified
+保存 epic 前，验证：
+- [ ] 技术方法中解决了所有 PRD 需求
+- [ ] 任务分解类别涵盖所有实现领域
+- [ ] 依赖关系在技术上准确
+- [ ] 工作量估算合理
+- [ ] 架构决策有理有据
 
-### 7. Post-Creation
+### 7. 创建后
 
-After successfully creating the epic:
-1. Confirm: "✅ Epic created: .claude/epics/$ARGUMENTS/epic.md"
-2. Show summary of:
-   - Number of task categories identified
-   - Key architecture decisions
-   - Estimated effort
-3. Suggest next step: "Ready to break down into tasks? Run: /pm:epic-decompose $ARGUMENTS"
+成功创建 epic 后：
+1. 确认："✅ 已创建 Epic：.claude/epics/$ARGUMENTS/epic.md"
+2. 显示以下摘要：
+   - 识别的任务类别数量
+   - 关键架构决策
+   - 预估工作量
+3. 建议下一步："准备分解为任务了吗？运行：/pm:epic-decompose $ARGUMENTS"
 
-## Error Recovery
+## 错误恢复
 
-If any step fails:
-- Clearly explain what went wrong
-- If PRD is incomplete, list specific missing sections
-- If technical approach is unclear, identify what needs clarification
-- Never create an epic with incomplete information
+如果任何步骤失败：
+- 清楚地解释出了什么问题
+- 如果 PRD 不完整，列出具体缺失的部分
+- 如果技术方法不清楚，识别需要澄清的内容
+- 永不创建信息不完整的 epic
 
-Focus on creating a technically sound implementation plan that addresses all PRD requirements while being practical and achievable for "$ARGUMENTS".
+专注于为 "$ARGUMENTS" 创建技术上合理的实现计划，该计划解决所有 PRD 需求，同时是实用且可实现的。
 
-## IMPORTANT:
-- Aim for as few tasks as possible and limit the total number of tasks to 10 or less.
-- When creating the epic, identify ways to simplify and improve it. Look for ways to leverage existing functionality instead of creating more code when possible.
+## 重要：
+- 目标是尽可能少的任务，并将总任务数限制在 10 个或更少。
+- 创建 epic 时，识别简化和改进的方法。尽可能寻找利用现有功能的方法，而不是在可能的情况下创建更多代码。

@@ -4,46 +4,46 @@ allowed-tools: Read, Write, LS
 
 # Epic Refresh
 
-Update epic progress based on task states.
+根据任务状态更新 epic 进度。
 
-## Usage
+## 用法
 ```
 /pm:epic-refresh <epic_name>
 ```
 
-## Instructions
+## 说明
 
-### 1. Count Task Status
+### 1. 统计任务状态
 
-Scan all task files in `.claude/epics/$ARGUMENTS/`:
-- Count total tasks
-- Count tasks with `status: closed`
-- Count tasks with `status: open`
-- Count tasks with work in progress
+扫描 `.claude/epics/$ARGUMENTS/` 中的所有任务文件：
+- 统计总任务数
+- 统计 `status: closed` 的任务
+- 统计 `status: open` 的任务
+- 统计正在进行中的任务
 
-### 2. Calculate Progress
+### 2. 计算进度
 
 ```
 progress = (closed_tasks / total_tasks) * 100
 ```
 
-Round to nearest integer.
+四舍五入到最接近的整数。
 
-### 3. Update GitHub Task List
+### 3. 更新 GitHub 任务列表
 
-If epic has GitHub issue, sync task checkboxes:
+如果 epic 有 GitHub issue，同步任务复选框：
 
 ```bash
-# Get epic issue number from epic.md frontmatter
+# 从 epic.md frontmatter 获取 epic issue 编号
 epic_issue={extract_from_github_field}
 
 if [ ! -z "$epic_issue" ]; then
-  # Get current epic body
+  # 获取当前 epic 内容
   gh issue view $epic_issue --json body -q .body > /tmp/epic-body.md
-  
-  # For each task, check its status and update checkbox
+
+  # 对于每个任务，检查其状态并更新复选框
   for task_file in .claude/epics/$ARGUMENTS/[0-9]*.md; do
-    # Extract task issue number
+    # 提取任务 issue 编号
     task_github_line=$(grep 'github:' "$task_file" 2>/dev/null || true)
     if [ -n "$task_github_line" ]; then
       task_issue=$(echo "$task_github_line" | grep -oE '[0-9]+$' || true)
@@ -51,58 +51,58 @@ if [ ! -z "$epic_issue" ]; then
       task_issue=""
     fi
     task_status=$(grep 'status:' $task_file | cut -d: -f2 | tr -d ' ')
-    
+
     if [ "$task_status" = "closed" ]; then
-      # Mark as checked
+      # 标记为已选中
       sed -i "s/- \[ \] #$task_issue/- [x] #$task_issue/" /tmp/epic-body.md
     else
-      # Ensure unchecked (in case manually checked)
+      # 确保未选中（以防手动选中）
       sed -i "s/- \[x\] #$task_issue/- [ ] #$task_issue/" /tmp/epic-body.md
     fi
   done
-  
-  # Update epic issue
+
+  # 更新 epic issue
   gh issue edit $epic_issue --body-file /tmp/epic-body.md
 fi
 ```
 
-### 4. Determine Epic Status
+### 4. 确定 Epic 状态
 
-- If progress = 0% and no work started: `backlog`
-- If progress > 0% and < 100%: `in-progress`
-- If progress = 100%: `completed`
+- 如果 progress = 0% 且未开始工作：`backlog`
+- 如果 progress > 0% 且 < 100%：`in-progress`
+- 如果 progress = 100%：`completed`
 
-### 5. Update Epic
+### 5. 更新 Epic
 
-Get current datetime: `date -u +"%Y-%m-%dT%H:%M:%SZ"`
+获取当前日期时间：`date -u +"%Y-%m-%dT%H:%M:%SZ"`
 
-Update epic.md frontmatter:
+更新 epic.md frontmatter：
 ```yaml
 status: {calculated_status}
 progress: {calculated_progress}%
 updated: {current_datetime}
 ```
 
-### 6. Output
+### 6. 输出
 
 ```
-🔄 Epic refreshed: $ARGUMENTS
+🔄 Epic 已刷新：$ARGUMENTS
 
-Tasks:
-  Closed: {closed_count}
-  Open: {open_count}
-  Total: {total_count}
-  
-Progress: {old_progress}% → {new_progress}%
-Status: {old_status} → {new_status}
-GitHub: Task list updated ✓
+任务：
+  已关闭：{closed_count}
+  未完成：{open_count}
+  总计：{total_count}
 
-{If complete}: Run /pm:epic-close $ARGUMENTS to close epic
-{If in progress}: Run /pm:next to see priority tasks
+进度：{old_progress}% → {new_progress}%
+状态：{old_status} → {new_status}
+GitHub：任务列表已更新 ✓
+
+{如果完成}：运行 /pm:epic-close $ARGUMENTS 关闭 epic
+{如果进行中}：运行 /pm:next 查看优先任务
 ```
 
-## Important Notes
+## 重要提示
 
-This is useful after manual task edits or GitHub sync.
-Don't modify task files, only epic status.
-Preserve all other frontmatter fields.
+这在手动编辑任务或 GitHub 同步后很有用。
+不要修改任务文件，只修改 epic 状态。
+保留所有其他 frontmatter 字段。

@@ -1,136 +1,136 @@
-# Worktree Operations
+# Worktree 操作
 
-Git worktrees enable parallel development by allowing multiple working directories for the same repository.
+Git worktrees 通过为同一仓库允许多个工作目录来实现并行开发。
 
-## Creating Worktrees
+## 创建 Worktrees
 
-Always create worktrees from a clean main branch:
+始终从干净的 main 分支创建 worktrees：
 ```bash
-# Ensure main is up to date
+# 确保 main 是最新的
 git checkout main
 git pull origin main
 
-# Create worktree for epic
+# 为 epic 创建 worktree
 git worktree add ../epic-{name} -b epic/{name}
 ```
 
-The worktree will be created as a sibling directory to maintain clean separation.
+worktree 将作为兄弟目录创建以保持清晰的分离。
 
-## Working in Worktrees
+## 在 Worktrees 中工作
 
-### Agent Commits
-- Agents commit directly to the worktree
-- Use small, focused commits
-- Commit message format: `Issue #{number}: {description}`
-- Example: `Issue #1234: Add user authentication schema`
+### 代理提交
+- 代理直接提交到 worktree
+- 使用小的、专注的提交
+- 提交消息格式：`Issue #{number}: {description}`
+- 示例：`Issue #1234: Add user authentication schema`
 
-### File Operations
+### 文件操作
 ```bash
-# Working directory is the worktree
+# 工作目录是 worktree
 cd ../epic-{name}
 
-# Normal git operations work
+# 正常的 git 操作
 git add {files}
 git commit -m "Issue #{number}: {change}"
 
-# View worktree status
+# 查看 worktree 状态
 git status
 ```
 
-## Parallel Work in Same Worktree
+## 在同一 Worktree 中并行工作
 
-Multiple agents can work in the same worktree if they touch different files:
+如果触及不同的文件，多个代理可以在同一 worktree 中工作：
 ```bash
-# Agent A works on API
+# Agent A 处理 API
 git add src/api/*
 git commit -m "Issue #1234: Add user endpoints"
 
-# Agent B works on UI (no conflict!)
+# Agent B 处理 UI (无冲突!)
 git add src/ui/*
 git commit -m "Issue #1235: Add dashboard component"
 ```
 
-## Merging Worktrees
+## 合并 Worktrees
 
-When epic is complete, merge back to main:
+当 epic 完成时，合并回 main：
 ```bash
-# From main repository (not worktree)
+# 从主仓库（不是 worktree）
 cd {main-repo}
 git checkout main
 git pull origin main
 
-# Merge epic branch
+# 合并 epic 分支
 git merge epic/{name}
 
-# If successful, clean up
+# 如果成功，清理
 git worktree remove ../epic-{name}
 git branch -d epic/{name}
 ```
 
-## Handling Conflicts
+## 处理冲突
 
-If merge conflicts occur:
+如果发生合并冲突：
 ```bash
-# Conflicts will be shown
+# 将显示冲突
 git status
 
-# Human resolves conflicts
-# Then continue merge
+# 人工解决冲突
+# 然后继续合并
 git add {resolved-files}
 git commit
 ```
 
-## Worktree Management
+## Worktree 管理
 
-### List Active Worktrees
+### 列出活动 Worktrees
 ```bash
 git worktree list
 ```
 
-### Remove Stale Worktree
+### 删除过期 Worktree
 ```bash
-# If worktree directory was deleted
+# 如果 worktree 目录被删除
 git worktree prune
 
-# Force remove worktree
+# 强制删除 worktree
 git worktree remove --force ../epic-{name}
 ```
 
-### Check Worktree Status
+### 检查 Worktree 状态
 ```bash
-# From main repo
+# 从主仓库
 cd ../epic-{name} && git status && cd -
 ```
 
-## Best Practices
+## 最佳实践
 
-1. **One worktree per epic** - Not per issue
-2. **Clean before create** - Always start from updated main
-3. **Commit frequently** - Small commits are easier to merge
-4. **Delete after merge** - Don't leave stale worktrees
-5. **Use descriptive branches** - `epic/feature-name` not `feature`
+1. **每个 epic 一个 worktree** - 不是每个 issue
+2. **创建前清理** - 始终从更新的 main 开始
+3. **频繁提交** - 小提交更容易合并
+4. **合并后删除** - 不要留下过期的 worktrees
+5. **使用描述性分支** - `epic/feature-name` 而不是 `feature`
 
-## Common Issues
+## 常见问题
 
-### Worktree Already Exists
+### Worktree 已存在
 ```bash
-# Remove old worktree first
+# 先删除旧 worktree
 git worktree remove ../epic-{name}
-# Then create new one
+# 然后创建新的
 ```
 
-### Branch Already Exists
+### 分支已存在
 ```bash
-# Delete old branch
+# 删除旧分支
 git branch -D epic/{name}
-# Or use existing branch
+# 或使用现有分支
 git worktree add ../epic-{name} epic/{name}
 ```
 
-### Cannot Remove Worktree
+### 无法删除 Worktree
 ```bash
-# Force removal
+# 强制删除
 git worktree remove --force ../epic-{name}
-# Clean up references
+# 清理引用
 git worktree prune
 ```

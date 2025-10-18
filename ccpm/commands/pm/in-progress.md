@@ -2,5 +2,5 @@
 allowed-tools: Bash(bash ccpm/scripts/pm/in-progress.sh)
 ---
 
-Output:
+输出：
 !bash ccpm/scripts/pm/in-progress.sh

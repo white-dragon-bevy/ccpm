@@ -2,75 +2,75 @@
 allowed-tools: Bash, Read, Write, LS
 ---
 
-# Issue Edit
+# Issue 编辑
 
-Edit issue details locally and on GitHub.
+在本地和 GitHub 上编辑 issue 详情。
 
-## Usage
+## 用法
 ```
 /pm:issue-edit <issue_number>
 ```
 
-## Instructions
+## 说明
 
-### 1. Get Current Issue State
+### 1. 获取当前 Issue 状态
 
 ```bash
-# Get from GitHub
+# 从 GitHub 获取
 gh issue view $ARGUMENTS --json title,body,labels
 
-# Find local task file
-# Search for file with github:.*issues/$ARGUMENTS
+# 查找本地任务文件
+# 搜索包含 github:.*issues/$ARGUMENTS 的文件
 ```
 
-### 2. Interactive Edit
+### 2. 交互式编辑
 
-Ask user what to edit:
-- Title
-- Description/Body
-- Labels
-- Acceptance criteria (local only)
-- Priority/Size (local only)
+询问用户要编辑什么：
+- 标题
+- 描述/正文
+- 标签
+- 验收标准（仅本地）
+- 优先级/规模（仅本地）
 
-### 3. Update Local File
+### 3. 更新本地文件
 
-Get current datetime: `date -u +"%Y-%m-%dT%H:%M:%SZ"`
+获取当前日期时间：`date -u +"%Y-%m-%dT%H:%M:%SZ"`
 
-Update task file with changes:
-- Update frontmatter `name` if title changed
-- Update body content if description changed
-- Update `updated` field with current datetime
+使用更改更新任务文件：
+- 如果标题更改，更新 frontmatter `name`
+- 如果描述更改，更新正文内容
+- 使用当前日期时间更新 `updated` 字段
 
-### 4. Update GitHub
+### 4. 更新 GitHub
 
-If title changed:
+如果标题更改：
 ```bash
 gh issue edit $ARGUMENTS --title "{new_title}"
 ```
 
-If body changed:
+如果正文更改：
 ```bash
 gh issue edit $ARGUMENTS --body-file {updated_task_file}
 ```
 
-If labels changed:
+如果标签更改：
 ```bash
 gh issue edit $ARGUMENTS --add-label "{new_labels}"
 gh issue edit $ARGUMENTS --remove-label "{removed_labels}"
 ```
 
-### 5. Output
+### 5. 输出
 
 ```
-✅ Updated issue #$ARGUMENTS
-  Changes:
+✅ 已更新 issue #$ARGUMENTS
+  更改：
     {list_of_changes_made}
-  
-Synced to GitHub: ✅
+
+已同步到 GitHub：✅
 ```
 
-## Important Notes
+## 重要说明
 
-Always update local first, then GitHub.
-Preserve frontmatter fields not being edited.
-Follow `/rules/frontmatter-operations.md`.
+始终先更新本地，然后更新 GitHub。
+保留未编辑的 frontmatter 字段。
+遵循 `/rules/frontmatter-operations.md`。

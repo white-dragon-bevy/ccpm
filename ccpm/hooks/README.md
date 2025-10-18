@@ -1,27 +1,26 @@
-# Claude Hooks Configuration
+# Claude Hooks 配置
 
-## Bash Worktree Fix Hook
+## Bash Worktree 修复 Hook
 
-This hook automatically fixes the Bash tool's directory reset issue when working in git worktrees.
+此 hook 自动修复在 git worktree 中工作时 Bash 工具的目录重置问题。
 
-### Problem
+### 问题
 
-The Bash tool resets to the main project directory after every command, making it impossible to work in worktrees without manually prefixing every command with `cd /path/to/worktree &&`.
+Bash 工具在每个命令后都会重置到主项目目录，使得在 worktree 中工作时无法避免手动为每个命令添加 `cd /path/to/worktree &&` 前缀。
 
-### Solution
+### 解决方案
 
-The pre-tool-use hook automatically detects when you're in a worktree and injects the necessary `cd` prefix to all Bash commands.
+pre-tool-use hook 自动检测何时处于 worktree 中，并为所有 Bash 命令注入必要的 `cd` 前缀。
 
-### How It Works
+### 工作原理
 
-1. **Detection**: Before any Bash command executes, the hook checks if `.git` is a file (worktree) or directory (main repo)
-2. **Injection**: If in a worktree, prepends `cd /absolute/path/to/worktree && ` to the command
-3. **Transparency**: Agents don't need to know about this - it happens automatically
+1. **检测**：在任何 Bash 命令执行前，hook 检查 `.git` 是文件（worktree）还是目录（主仓库）
+2. **注入**：如果在 worktree 中，则在命令前添加 `cd /absolute/path/to/worktree && `
+3. **透明性**：代理无需了解这一点 - 它自动发生
 
-### Configuration
+### 配置
 
-Add to your `.claude/settings.json`:
-
+添加到 `.claude/settings.json`：
 
 ```json
 {
@@ -37,81 +36,81 @@ Add to your `.claude/settings.json`:
 }
 ```
 
-### Testing
+### 测试
 
-To test the hook:
+测试 hook：
 
 ```bash
-# Enable debug mode
+# 启用调试模式
 export CLAUDE_HOOK_DEBUG=true
 
-# Test in main repo (should pass through)
+# 在主仓库中测试（应直接通过）
 .claude/hooks/bash-worktree-fix.sh "ls -la"
 
-# Test in worktree (should inject cd)
+# 在 worktree 中测试（应注入 cd）
 cd /path/to/worktree
 .claude/hooks/bash-worktree-fix.sh "npm install"
-# Output: cd "/path/to/worktree" && npm install
+# 输出: cd "/path/to/worktree" && npm install
 ```
 
-### Advanced Features
+### 高级特性
 
-The script handles:
+脚本处理：
 
-- Background processes (`&`)
-- Piped commands (`|`)
-- Environment variable prefixes (`VAR=value command`)
-- Commands that already have `cd`
-- Commands using absolute paths
-- Debug logging with `CLAUDE_HOOK_DEBUG=true`
+- 后台进程（`&`）
+- 管道命令（`|`）
+- 环境变量前缀（`VAR=value command`）
+- 已包含 `cd` 的命令
+- 使用绝对路径的命令
+- 使用 `CLAUDE_HOOK_DEBUG=true` 进行调试日志
 
-### Edge Cases Handled
+### 处理的边缘情况
 
-1. **Double-prefix prevention**: Won't add prefix if command already starts with `cd`
-2. **Absolute paths**: Skips injection for commands using absolute paths
-3. **Special commands**: Skips for `pwd`, `echo`, `export`, etc. that don't need context
-4. **Background processes**: Correctly handles `&` at the end of commands
-5. **Pipe chains**: Injects only at the start of pipe chains
+1. **防止双重前缀**：如果命令已以 `cd` 开头，则不会添加前缀
+2. **绝对路径**：对使用绝对路径的命令跳过注入
+3. **特殊命令**：对不需要上下文的 `pwd`、`echo`、`export` 等跳过
+4. **后台进程**：正确处理命令末尾的 `&`
+5. **管道链**：仅在管道链的开头注入
 
-### Troubleshooting
+### 故障排除
 
-If the hook isn't working:
+如果 hook 不工作：
 
-1. **Verify the hook is executable:**
+1. **验证 hook 是可执行的：**
    ```bash
    chmod +x .claude/hooks/bash-worktree-fix.sh
    ```
 
-2. **Enable debug logging to see what's happening:**
+2. **启用调试日志以查看发生了什么：**
    ```bash
    export CLAUDE_HOOK_DEBUG=true
    ```
 
-3. **Test the hook manually with a sample command:**
+3. **使用示例命令手动测试 hook：**
    ```bash
    cd /path/to/worktree
    .claude/hooks/bash-worktree-fix.sh "npm test"
    ```
 
-4. **Check that your settings.json is valid JSON:**
+4. **检查 settings.json 是否为有效 JSON：**
    ```bash
    cat .claude/settings.json | python -m json.tool
    ```
 
-### Integration with Claude
+### 与 Claude 集成
 
-Once configured, this hook will:
+配置后，此 hook 将：
 
-- Automatically apply to all Bash tool invocations
-- Work for both main agent and sub-agents
-- Be completely transparent to users
-- Eliminate the need for worktree-specific instructions
+- 自动应用于所有 Bash 工具调用
+- 适用于主代理和子代理
+- 对用户完全透明
+- 消除对 worktree 特定指令的需求
 
-### Result
+### 结果
 
-With this hook in place, agents can work in worktrees naturally:
+有了此 hook，代理可以自然地在 worktree 中工作：
 
-**Agent writes:**
+**代理编写：**
 
 ```bash
 npm install
@@ -119,7 +118,7 @@ git status
 npm run build
 ```
 
-**Hook transforms to:**
+**Hook 转换为：**
 
 ```bash
 cd /path/to/my/project/epic-feature && npm install
@@ -127,4 +126,4 @@ cd /path/to/my/project/epic-feature && git status
 cd /path/to/my/project/epic-feature && npm run build
 ```
 
-**Without the agent knowing or caring about the worktree context!**
+**代理无需了解或关心 worktree 上下文！**

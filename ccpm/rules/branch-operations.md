@@ -1,147 +1,147 @@
-# Branch Operations
+# 分支操作
 
-Git branches enable parallel development by allowing multiple developers to work on the same repository with isolated changes.
+Git 分支通过允许多个开发者在同一仓库中进行隔离的更改，实现并行开发。
 
-## Creating Branches
+## 创建分支
 
-Always create branches from a clean main branch:
+始终从干净的 main 分支创建分支：
 ```bash
-# Ensure main is up to date
+# 确保 main 是最新的
 git checkout main
 git pull origin main
 
-# Create branch for epic
+# 为 epic 创建分支
 git checkout -b epic/{name}
 git push -u origin epic/{name}
 ```
 
-The branch will be created and pushed to origin with upstream tracking.
+分支将被创建并推送到 origin，并设置上游跟踪。
 
-## Working in Branches
+## 在分支中工作
 
-### Agent Commits
-- Agents commit directly to the branch
-- Use small, focused commits
-- Commit message format: `Issue #{number}: {description}`
-- Example: `Issue #1234: Add user authentication schema`
+### 代理提交
+- 代理直接提交到分支
+- 使用小的、专注的提交
+- 提交消息格式：`Issue #{number}: {description}`
+- 示例：`Issue #1234: Add user authentication schema`
 
-### File Operations
+### 文件操作
 ```bash
-# Working directory is the current directory
-# (no need to change directories like with worktrees)
+# 工作目录是当前目录
+# (不需要像 worktrees 那样更改目录)
 
-# Normal git operations work
+# 正常的 git 操作
 git add {files}
 git commit -m "Issue #{number}: {change}"
 
-# View branch status
+# 查看分支状态
 git status
 git log --oneline -5
 ```
 
-## Parallel Work in Same Branch
+## 在同一分支中并行工作
 
-Multiple agents can work in the same branch if they coordinate file access:
+如果协调文件访问，多个代理可以在同一分支中工作：
 ```bash
-# Agent A works on API
+# Agent A 处理 API
 git add src/api/*
 git commit -m "Issue #1234: Add user endpoints"
 
-# Agent B works on UI (coordinate to avoid conflicts!)
-git pull origin epic/{name}  # Get latest changes
+# Agent B 处理 UI (协调以避免冲突!)
+git pull origin epic/{name}  # 获取最新更改
 git add src/ui/*
 git commit -m "Issue #1235: Add dashboard component"
 ```
 
-## Merging Branches
+## 合并分支
 
-When epic is complete, merge back to main:
+当 epic 完成时，合并回 main：
 ```bash
-# From main repository
+# 从主仓库
 git checkout main
 git pull origin main
 
-# Merge epic branch
+# 合并 epic 分支
 git merge epic/{name}
 
-# If successful, clean up
+# 如果成功，清理
 git branch -d epic/{name}
 git push origin --delete epic/{name}
 ```
 
-## Handling Conflicts
+## 处理冲突
 
-If merge conflicts occur:
+如果发生合并冲突：
 ```bash
-# Conflicts will be shown
+# 将显示冲突
 git status
 
-# Human resolves conflicts
-# Then continue merge
+# 人工解决冲突
+# 然后继续合并
 git add {resolved-files}
 git commit
 ```
 
-## Branch Management
+## 分支管理
 
-### List Active Branches
+### 列出活动分支
 ```bash
 git branch -a
 ```
 
-### Remove Stale Branch
+### 删除过期分支
 ```bash
-# Delete local branch
+# 删除本地分支
 git branch -d epic/{name}
 
-# Delete remote branch
+# 删除远程分支
 git push origin --delete epic/{name}
 ```
 
-### Check Branch Status
+### 检查分支状态
 ```bash
-# Current branch info
+# 当前分支信息
 git branch -v
 
-# Compare with main
+# 与 main 比较
 git log --oneline main..epic/{name}
 ```
 
-## Best Practices
+## 最佳实践
 
-1. **One branch per epic** - Not per issue
-2. **Clean before create** - Always start from updated main
-3. **Commit frequently** - Small commits are easier to merge
-4. **Pull before push** - Get latest changes to avoid conflicts
-5. **Use descriptive branches** - `epic/feature-name` not `feature`
+1. **每个 epic 一个分支** - 不是每个 issue
+2. **创建前清理** - 始终从更新的 main 开始
+3. **频繁提交** - 小提交更容易合并
+4. **推送前拉取** - 获取最新更改以避免冲突
+5. **使用描述性分支** - `epic/feature-name` 而不是 `feature`
 
-## Common Issues
+## 常见问题
 
-### Branch Already Exists
+### 分支已存在
 ```bash
-# Delete old branch first
+# 先删除旧分支
 git branch -D epic/{name}
 git push origin --delete epic/{name}
-# Then create new one
+# 然后创建新分支
 ```
 
-### Cannot Push Branch
+### 无法推送分支
 ```bash
-# Check if branch exists remotely
+# 检查分支是否远程存在
 git ls-remote origin epic/{name}
 
-# Push with upstream
+# 使用上游推送
 git push -u origin epic/{name}
 ```
 
-### Merge Conflicts During Pull
+### 拉取期间合并冲突
 ```bash
-# Stash changes if needed
+# 如需要可以暂存更改
 git stash
 
-# Pull and rebase
+# 拉取并 rebase
 git pull --rebase origin epic/{name}
 
-# Restore changes
+# 恢复更改
 git stash pop
 ```

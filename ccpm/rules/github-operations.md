@@ -1,13 +1,13 @@
-# GitHub Operations Rule
+# GitHub 操作规则
 
-Standard patterns for GitHub CLI operations across all commands.
+所有命令中 GitHub CLI 操作的标准模式。
 
-## CRITICAL: Repository Protection
+## 关键：仓库保护
 
-**Before ANY GitHub operation that creates/modifies issues or PRs:**
+**在任何创建/修改 issues 或 PRs 的 GitHub 操作之前：**
 
 ```bash
-# Check if remote origin is the CCPM template repository
+# 检查远程 origin 是否是 CCPM 模板仓库
 remote_url=$(git remote get-url origin 2>/dev/null || echo "")
 if [[ "$remote_url" == *"automazeio/ccpm"* ]] || [[ "$remote_url" == *"automazeio/ccpm.git"* ]]; then
   echo "❌ ERROR: You're trying to sync with the CCPM template repository!"
@@ -30,60 +30,60 @@ if [[ "$remote_url" == *"automazeio/ccpm"* ]] || [[ "$remote_url" == *"automazei
 fi
 ```
 
-This check MUST be performed in ALL commands that:
-- Create issues (`gh issue create`)
-- Edit issues (`gh issue edit`)
-- Comment on issues (`gh issue comment`)
-- Create PRs (`gh pr create`)
-- Any other operation that modifies the GitHub repository
+此检查必须在所有以下命令中执行：
+- 创建 issues (`gh issue create`)
+- 编辑 issues (`gh issue edit`)
+- 评论 issues (`gh issue comment`)
+- 创建 PRs (`gh pr create`)
+- 任何其他修改 GitHub 仓库的操作
 
-## Authentication
+## 身份验证
 
-**Don't pre-check authentication.** Just run the command and handle failure:
+**不要预先检查身份验证。** 只需运行命令并处理失败：
 
 ```bash
 gh {command} || echo "❌ GitHub CLI failed. Run: gh auth login"
 ```
 
-## Common Operations
+## 常见操作
 
-### Get Issue Details
+### 获取 Issue 详情
 ```bash
 gh issue view {number} --json state,title,labels,body
 ```
 
-### Create Issue
+### 创建 Issue
 ```bash
-# Always specify repo to avoid defaulting to wrong repository
+# 始终指定 repo 以避免默认为错误的仓库
 remote_url=$(git remote get-url origin 2>/dev/null || echo "")
 REPO=$(echo "$remote_url" | sed 's|.*github.com[:/]||' | sed 's|\.git$||')
 [ -z "$REPO" ] && REPO="user/repo"
 gh issue create --repo "$REPO" --title "{title}" --body-file {file} --label "{labels}"
 ```
 
-### Update Issue
+### 更新 Issue
 ```bash
-# ALWAYS check remote origin first!
+# 始终先检查远程 origin!
 gh issue edit {number} --add-label "{label}" --add-assignee @me
 ```
 
-### Add Comment
+### 添加评论
 ```bash
-# ALWAYS check remote origin first!
+# 始终先检查远程 origin!
 gh issue comment {number} --body-file {file}
 ```
 
-## Error Handling
+## 错误处理
 
-If any gh command fails:
-1. Show clear error: "❌ GitHub operation failed: {command}"
-2. Suggest fix: "Run: gh auth login" or check issue number
-3. Don't retry automatically
+如果任何 gh 命令失败：
+1. 显示清晰的错误："❌ GitHub operation failed: {command}"
+2. 建议修复："Run: gh auth login" 或检查 issue 编号
+3. 不要自动重试
 
-## Important Notes
+## 重要说明
 
-- **ALWAYS** check remote origin before ANY write operation to GitHub
-- Trust that gh CLI is installed and authenticated
-- Use --json for structured output when parsing
-- Keep operations atomic - one gh command per action
-- Don't check rate limits preemptively
+- **始终**在任何对 GitHub 的写操作之前检查远程 origin
+- 信任 gh CLI 已安装并已认证
+- 解析时使用 --json 获取结构化输出
+- 保持操作原子化 - 每个动作一个 gh 命令
+- 不要预先检查速率限制

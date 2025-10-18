@@ -2,65 +2,65 @@
 allowed-tools: Read, Write, LS
 ---
 
-# Epic Edit
+# Epic 编辑
 
-Edit epic details after creation.
+创建后编辑 epic 详情。
 
-## Usage
+## 用法
 ```
 /pm:epic-edit <epic_name>
 ```
 
-## Instructions
+## 说明
 
-### 1. Read Current Epic
+### 1. 读取当前 Epic
 
-Read `.claude/epics/$ARGUMENTS/epic.md`:
-- Parse frontmatter
-- Read content sections
+读取 `.claude/epics/$ARGUMENTS/epic.md`：
+- 解析 frontmatter
+- 读取内容部分
 
-### 2. Interactive Edit
+### 2. 交互式编辑
 
-Ask user what to edit:
-- Name/Title
-- Description/Overview
-- Architecture decisions
-- Technical approach
-- Dependencies
-- Success criteria
+询问用户要编辑什么：
+- 名称/标题
+- 描述/概览
+- 架构决策
+- 技术方法
+- 依赖项
+- 成功标准
 
-### 3. Update Epic File
+### 3. 更新 Epic 文件
 
-Get current datetime: `date -u +"%Y-%m-%dT%H:%M:%SZ"`
+获取当前日期时间：`date -u +"%Y-%m-%dT%H:%M:%SZ"`
 
-Update epic.md:
-- Preserve all frontmatter except `updated`
-- Apply user's edits to content
-- Update `updated` field with current datetime
+更新 epic.md：
+- 保留所有 frontmatter，除了 `updated`
+- 将用户的编辑应用到内容
+- 使用当前日期时间更新 `updated` 字段
 
-### 4. Option to Update GitHub
+### 4. 更新 GitHub 的选项
 
-If epic has GitHub URL in frontmatter:
-Ask: "Update GitHub issue? (yes/no)"
+如果 epic 在 frontmatter 中有 GitHub URL：
+询问："更新 GitHub issue？(yes/no)"
 
-If yes:
+如果是：
 ```bash
 gh issue edit {issue_number} --body-file .claude/epics/$ARGUMENTS/epic.md
 ```
 
-### 5. Output
+### 5. 输出
 
 ```
-✅ Updated epic: $ARGUMENTS
-  Changes made to: {sections_edited}
-  
-{If GitHub updated}: GitHub issue updated ✅
+✅ 已更新 epic：$ARGUMENTS
+  更改内容：{sections_edited}
 
-View epic: /pm:epic-show $ARGUMENTS
+{如果更新了 GitHub}：GitHub issue 已更新 ✅
+
+查看 epic：/pm:epic-show $ARGUMENTS
 ```
 
-## Important Notes
+## 重要说明
 
-Preserve frontmatter history (created, github URL, etc.).
-Don't change task files when editing epic.
-Follow `/rules/frontmatter-operations.md`.
+保留 frontmatter 历史（created、github URL 等）。
+编辑 epic 时不要更改任务文件。
+遵循 `/rules/frontmatter-operations.md`。

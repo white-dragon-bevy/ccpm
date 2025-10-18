@@ -2,5 +2,5 @@
 allowed-tools: Bash(bash ccpm/scripts/pm/prd-status.sh)
 ---
 
-Output:
+输出：
 !bash ccpm/scripts/pm/prd-status.sh

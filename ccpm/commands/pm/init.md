@@ -2,5 +2,5 @@
 allowed-tools: Bash(bash ccpm/scripts/pm/init.sh)
 ---
 
-Output:
+输出：
 !bash ccpm/scripts/pm/init.sh
